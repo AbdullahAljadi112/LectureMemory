@@ -1,0 +1,25 @@
+
+from django.urls import path
+from . import views
+
+app_name = 'processing'
+
+urlpatterns = [
+    path(
+        '',
+        views.processing_list,
+        name='processing_list'
+    ),
+
+    path(
+        'start/<int:lecture_id>/',
+        views.start_processing,
+        name='start_processing'
+    ),
+
+    path(
+        '<int:pk>/',
+        views.processing_detail,
+        name='processing_detail'
+    ),
+]

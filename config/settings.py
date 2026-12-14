@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'subjects',
     'lectures',
     'processing',
+    'main',
 ]
 
 MIDDLEWARE = [

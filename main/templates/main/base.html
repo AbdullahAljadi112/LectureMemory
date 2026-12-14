@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}LectureMemory{% endblock %}</title>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <header>
+        <nav>
+
+            <a href="{% url 'main:home' %}">
+                <strong>LectureMemory</strong>
+            </a>
+
+            <div>
+
+                <!-- Main App -->
+                <a href="{% url 'main:home' %}">Home</a>
+
+                <!-- Accounts App -->
+                {% if user.is_authenticated %}
+
+                    <a href="{% url 'accounts:profile' %}">
+                        Profile
+                    </a>
+
+                    <!-- Subjects App -->
+                    <a href="{% url 'subjects:subject_list' %}">
+                        Subjects
+                    </a>
+
+                    <!-- Lectures App -->
+                    <a href="{% url 'lectures:lecture_list' %}">
+                        My Lectures
+                    </a>
+
+                    <a href="{% url 'lectures:create_lecture' %}">
+                        Create Lecture
+                    </a>
+
+                    <!-- Processing App -->
+                    <a href="{% url 'processing:processing_list' %}">
+                        Processing
+                    </a>
+
+                    <!-- Logout -->
+                    <form method="POST"
+                          action="{% url 'accounts:logout' %}">
+                        {% csrf_token %}
+                        <button type="submit">Logout</button>
+                    </form>
+
+                {% else %}
+
+                    <a href="{% url 'accounts:login' %}">
+                        Login
+                    </a>
+
+                    <a href="{% url 'accounts:register' %}">
+                        Register
+                    </a>
+
+                {% endif %}
+
+                <!-- Django Admin -->
+                {% if user.is_staff %}
+                    <a href="{% url 'admin:index' %}">
+                        Admin
+                    </a>
+                {% endif %}
+
+            </div>
+        </nav>
+    </header>
+
+
+    <!-- Messages -->
+    {% if messages %}
+        <section>
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        </section>
+    {% endif %}
+
+
+    <!-- Page Content -->
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+
+    <!-- Footer -->
+    <footer>
+        <p>LectureMemory - Create a smarter lecture.</p>
+        <p>© 2026 LectureMemory Team</p>
+    </footer>
+
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

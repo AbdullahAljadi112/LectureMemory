@@ -1,0 +1,46 @@
+
+{% extends 'main/base.html' %}
+
+{% block title %}Processing | LectureMemory{% endblock %}
+
+{% block content %}
+
+<h1>Lecture Processing</h1>
+
+<p>Monitor your lecture processing jobs.</p>
+
+<hr>
+
+{% for job in jobs %}
+
+    <div>
+        <h2>{{ job.lecture.title }}</h2>
+
+        <p>Subject: {{ job.lecture.subject }}</p>
+
+        <p>Status: {{ job.get_status_display }}</p>
+
+        <p>Progress: {{ job.progress }}%</p>
+
+        <progress value="{{ job.progress }}" max="100"></progress>
+
+        <p>
+            <a href="{% url 'processing:processing_detail' job.pk %}">
+                View Details
+            </a>
+        </p>
+    </div>
+
+    <hr>
+
+{% empty %}
+
+    <p>No processing jobs yet.</p>
+
+{% endfor %}
+
+<a href="{% url 'lectures:lecture_list' %}">
+    Back to Lectures
+</a>
+
+{% endblock %}

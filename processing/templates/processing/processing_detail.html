@@ -1,0 +1,76 @@
+
+{% extends 'main/base.html' %}
+
+{% block title %}Processing Details | LectureMemory{% endblock %}
+
+{% block content %}
+
+<h1>Processing Details</h1>
+
+<h2>{{ job.lecture.title }}</h2>
+
+<p>Current Status: {{ job.get_status_display }}</p>
+
+<p>Progress: {{ job.progress }}%</p>
+
+<progress value="{{ job.progress }}" max="100"></progress>
+
+<hr>
+
+<h3>Processing Stages</h3>
+
+<ul>
+    <li>PDF Extraction</li>
+    <li>Video Transcription</li>
+    <li>AI Content Analysis</li>
+    <li>Enhanced PDF Generation</li>
+</ul>
+
+<hr>
+
+<h3>Extracted PDF Text</h3>
+
+{% if job.extracted_text %}
+    <pre>{{ job.extracted_text }}</pre>
+{% else %}
+    <p>Not available yet.</p>
+{% endif %}
+
+<h3>Video Transcript</h3>
+
+{% if job.transcript %}
+    <pre>{{ job.transcript }}</pre>
+{% else %}
+    <p>Not available yet.</p>
+{% endif %}
+
+<h3>AI Analysis</h3>
+
+{% if job.analysis_result %}
+    <pre>{{ job.analysis_result|pprint }}</pre>
+{% else %}
+    <p>Not available yet.</p>
+{% endif %}
+
+<h3>Enhanced Lecture PDF</h3>
+
+{% if job.enhanced_pdf %}
+    <a href="{{ job.enhanced_pdf.url }}" target="_blank">
+        Download Enhanced PDF
+    </a>
+{% else %}
+    <p>Enhanced PDF is not ready yet.</p>
+{% endif %}
+
+{% if job.status == 'failed' %}
+    <h3>Processing Error</h3>
+    <p>{{ job.error_message }}</p>
+{% endif %}
+
+<hr>
+
+<a href="{% url 'processing:processing_list' %}">
+    Back to Processing
+</a>
+
+{% endblock %}
