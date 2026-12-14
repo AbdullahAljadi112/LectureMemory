@@ -1,0 +1,41 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Subjects</title>
+</head>
+<body>
+
+    <h1>My Subjects</h1>
+
+    <a href="{% url 'subjects:subject_create' %}">
+        Add Subject
+    </a>
+
+    <hr>
+
+    {% for subject in subjects %}
+
+        <h2>{{ subject.name }}</h2>
+
+        <p>{{ subject.description }}</p>
+
+        <a href="{% url 'subjects:subject_update' subject.pk %}">
+            Edit
+        </a>
+
+        <a href="{% url 'subjects:subject_delete' subject.pk %}">
+            Delete
+        </a>
+
+        <hr>
+
+    {% empty %}
+
+        <p>No subjects found.</p>
+
+    {% endfor %}
+
+</body>
+</html>

@@ -1,0 +1,25 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Subject Form</title>
+</head>
+<body>
+
+    <h1>Subject Form</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Save</button>
+    </form>
+
+    <a href="{% url 'subjects:subject_list' %}">
+        Cancel
+    </a>
+
+</body>
+</html>
