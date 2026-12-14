@@ -1,0 +1,58 @@
+
+{% extends 'main/base.html' %}
+
+{% block title %}My Lectures | LectureMemory{% endblock %}
+
+{% block content %}
+
+<h1>My Lectures</h1>
+
+<p>Manage all your uploaded lectures.</p>
+
+<a href="{% url 'lectures:create_lecture' %}">
+    Upload New Lecture
+</a>
+
+<hr>
+
+{% if lectures %}
+
+    {% for lecture in lectures %}
+
+        <div>
+            <h2>{{ lecture.title }}</h2>
+
+            <p>Subject: {{ lecture.subject.name }}</p>
+
+            <p>Status: {{ lecture.get_status_display }}</p>
+
+            <p>Created: {{ lecture.created_at }}</p>
+
+            <a href="{% url 'lectures:lecture_detail' lecture.pk %}">
+                View Details
+            </a>
+
+            <a href="{% url 'lectures:edit_lecture' lecture.pk %}">
+                Edit
+            </a>
+
+            <a href="{% url 'lectures:delete_lecture' lecture.pk %}">
+                Delete
+            </a>
+        </div>
+
+        <hr>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>You haven't uploaded any lectures yet.</p>
+
+    <a href="{% url 'lectures:create_lecture' %}">
+        Upload Your First Lecture
+    </a>
+
+{% endif %}
+
+{% endblock %}

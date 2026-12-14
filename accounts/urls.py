@@ -6,20 +6,11 @@ from . import views
 app_name = 'accounts'
 
 urlpatterns = [
-    path(
-        '',
-        RedirectView.as_view(
-            pattern_name='accounts:login',
-            permanent=False
-        ),
+    path('', RedirectView.as_view(pattern_name='accounts:login',permanent=False),
         name='accounts_home'
     ),
 
-    path(
-        'register/',
-        views.register_view,
-        name='register'
-    ),
+    path('register/',views.register_view, name='register'),
 
     path(
         'login/',

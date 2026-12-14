@@ -1,13 +1,27 @@
 
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+
 from .models import Lecture
 from .forms import LectureForm
 
 
 @login_required
-def create_lecture(request):
+def lecture_list(request):
+    lectures = Lecture.objects.filter(
+        user=request.user
+    ).select_related(
+        'subject'
+    ).order_by('-created_at')
 
+    return render(request, 'lectures/lecture_list.html', {
+        'lectures': lectures
+    })
+
+
+@login_required
+def create_lecture(request):
     if request.method == 'POST':
         form = LectureForm(
             request.POST,
@@ -20,27 +34,94 @@ def create_lecture(request):
             lecture.user = request.user
             lecture.save()
 
-            return redirect('lecture_list')
+            messages.success(
+                request,
+                'Lecture uploaded successfully.'
+            )
 
+            return redirect(
+                'lectures:lecture_detail',
+                pk=lecture.pk
+            )
     else:
         form = LectureForm(user=request.user)
 
-    return render(
-        request,
-        'lectures/create_lecture.html',
-        {'form': form}
-    )
+    return render(request, 'lectures/create_lecture.html', {
+        'form': form
+    })
 
 
 @login_required
-def lecture_list(request):
-
-    lectures = Lecture.objects.filter(
+def lecture_detail(request, pk):
+    lecture = get_object_or_404(
+        Lecture.objects.select_related('subject'),
+        pk=pk,
         user=request.user
-    ).select_related('subject').order_by('-created_at')
-
-    return render(
-        request,
-        'lectures/lecture_list.html',
-        {'lectures': lectures}
     )
+
+    return render(request, 'lectures/lecture_detail.html', {
+        'lecture': lecture
+    })
+
+
+@login_required
+def edit_lecture(request, pk):
+    lecture = get_object_or_404(
+        Lecture,
+        pk=pk,
+        user=request.user
+    )
+
+    if request.method == 'POST':
+        form = LectureForm(
+            request.POST,
+            request.FILES,
+            instance=lecture,
+            user=request.user
+        )
+
+        if form.is_valid():
+            form.save()
+
+            messages.success(
+                request,
+                'Lecture updated successfully.'
+            )
+
+            return redirect(
+                'lectures:lecture_detail',
+                pk=lecture.pk
+            )
+    else:
+        form = LectureForm(
+            instance=lecture,
+            user=request.user
+        )
+
+    return render(request, 'lectures/edit_lecture.html', {
+        'form': form,
+        'lecture': lecture
+    })
+
+
+@login_required
+def delete_lecture(request, pk):
+    lecture = get_object_or_404(
+        Lecture,
+        pk=pk,
+        user=request.user
+    )
+
+    if request.method == 'POST':
+        lecture.delete()
+
+        messages.success(
+            request,
+            'Lecture deleted successfully.'
+        )
+
+        return redirect('lectures:lecture_list')
+
+    return render(request, 'lectures/delete_lecture.html', {
+        'lecture': lecture
+    })

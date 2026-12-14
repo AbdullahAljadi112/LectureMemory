@@ -1,0 +1,56 @@
+
+{% extends 'main/base.html' %}
+
+{% block title %}Upload Lecture | LectureMemory{% endblock %}
+
+{% block content %}
+
+<h1>Upload New Lecture</h1>
+
+<p>Upload your original PDF and lecture recording.</p>
+
+<form method="POST" enctype="multipart/form-data">
+
+    {% csrf_token %}
+
+    {{ form.non_field_errors }}
+
+    <div>
+        <label for="{{ form.subject.id_for_label }}">Subject</label>
+        {{ form.subject }}
+        {{ form.subject.errors }}
+    </div>
+
+    <div>
+        <label for="{{ form.title.id_for_label }}">Lecture Title</label>
+        {{ form.title }}
+        {{ form.title.errors }}
+    </div>
+
+    <div>
+        <label for="{{ form.description.id_for_label }}">Description</label>
+        {{ form.description }}
+        {{ form.description.errors }}
+    </div>
+
+    <div>
+        <label for="{{ form.pdf_file.id_for_label }}">PDF File</label>
+        {{ form.pdf_file }}
+        {{ form.pdf_file.errors }}
+    </div>
+
+    <div>
+        <label for="{{ form.video_file.id_for_label }}">Video File</label>
+        {{ form.video_file }}
+        {{ form.video_file.errors }}
+    </div>
+
+    <button type="submit">Upload Lecture</button>
+
+</form>
+
+<a href="{% url 'lectures:lecture_list' %}">
+    Back to Lectures
+</a>
+
+{% endblock %}

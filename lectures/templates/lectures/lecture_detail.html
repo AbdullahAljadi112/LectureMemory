@@ -1,0 +1,50 @@
+
+{% extends 'main/base.html' %}
+
+{% block title %}{{ lecture.title }} | LectureMemory{% endblock %}
+
+{% block content %}
+
+<h1>{{ lecture.title }}</h1>
+
+<p>Subject: {{ lecture.subject.name }}</p>
+
+<p>Description: {{ lecture.description|default:"No description" }}</p>
+
+<p>Status: {{ lecture.get_status_display }}</p>
+
+<p>Created: {{ lecture.created_at }}</p>
+
+<hr>
+
+<h2>Original Files</h2>
+
+<p>
+    PDF:
+    <a href="{{ lecture.pdf_file.url }}" target="_blank">
+        View PDF
+    </a>
+</p>
+
+<p>
+    Video:
+    <a href="{{ lecture.video_file.url }}" target="_blank">
+        View Video
+    </a>
+</p>
+
+<hr>
+
+<a href="{% url 'lectures:edit_lecture' lecture.pk %}">
+    Edit Lecture
+</a>
+
+<a href="{% url 'lectures:delete_lecture' lecture.pk %}">
+    Delete Lecture
+</a>
+
+<a href="{% url 'lectures:lecture_list' %}">
+    Back to Lectures
+</a>
+
+{% endblock %}
