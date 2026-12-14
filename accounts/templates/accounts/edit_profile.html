@@ -1,0 +1,85 @@
+
+{% extends 'main/base.html' %}
+
+{% block title %}Edit Profile | LectureMemory{% endblock %}
+
+{% block content %}
+
+<h1>Edit Profile</h1>
+
+<p>Update your personal information.</p>
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    {{ form.non_field_errors }}
+
+    <div>
+        <label for="first_name">First Name</label>
+
+        <input type="text"
+               id="first_name"
+               name="first_name"
+               value="{{ form.first_name.value|default_if_none:'' }}"
+               maxlength="150"
+               required>
+
+        {{ form.first_name.errors }}
+    </div>
+
+    <br>
+
+    <div>
+        <label for="last_name">Last Name</label>
+
+        <input type="text"
+               id="last_name"
+               name="last_name"
+               value="{{ form.last_name.value|default_if_none:'' }}"
+               maxlength="150"
+               required>
+
+        {{ form.last_name.errors }}
+    </div>
+
+    <br>
+
+    <div>
+        <label for="username">Username</label>
+
+        <input type="text"
+               id="username"
+               name="username"
+               value="{{ form.username.value|default_if_none:'' }}"
+               maxlength="150"
+               required>
+
+        {{ form.username.errors }}
+    </div>
+
+    <br>
+
+    <div>
+        <label for="email">Email</label>
+
+        <input type="email"
+               id="email"
+               name="email"
+               value="{{ form.email.value|default_if_none:'' }}"
+               required>
+
+        {{ form.email.errors }}
+    </div>
+
+    <br>
+
+    <button type="submit">Save Changes</button>
+
+    <a href="{% url 'accounts:profile' %}">
+        Cancel
+    </a>
+
+</form>
+
+{% endblock %}

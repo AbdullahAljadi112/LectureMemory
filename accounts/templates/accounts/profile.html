@@ -1,32 +1,52 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Profile | LectureMemory</title>
-</head>
-<body>
 
-    {% for message in messages %}
-        <p>{{ message }}</p>
-    {% endfor %}
+{% extends 'main/base.html' %}
 
-    <h1>My Profile</h1>
+{% block title %}Profile | LectureMemory{% endblock %}
 
-    <p>Welcome, {{ user.username }}</p>
+{% block content %}
 
-    <p>Username: {{ user.username }}</p>
-    <p>First Name: {{ user.first_name }}</p>
-    <p>Last Name: {{ user.last_name }}</p>
-    <p>Email: {{ user.email }}</p>
-    <p>Joined: {{ user.date_joined }}</p>
+<h1>My Profile</h1>
 
-    <form method="POST"
-          action="{% url 'accounts:logout' %}">
+<p>Welcome, {{ user.first_name }}!</p>
 
-        {% csrf_token %}
+<hr>
 
-        <button type="submit">Logout</button>
-    </form>
+<h2>Personal Information</h2>
 
-</body>
-</html>
+<p><strong>Username:</strong> {{ user.username }}</p>
+
+<p><strong>First Name:</strong> {{ user.first_name }}</p>
+
+<p><strong>Last Name:</strong> {{ user.last_name }}</p>
+
+<p><strong>Email:</strong> {{ user.email }}</p>
+
+<p><strong>Joined:</strong> {{ user.date_joined|date:"d M Y" }}</p>
+
+<hr>
+
+<h2>My Statistics</h2>
+
+<p><strong>Total Subjects:</strong> {{ total_subjects }}</p>
+
+<p><strong>Total Lectures:</strong> {{ total_lectures }}</p>
+
+<p><strong>Completed Lectures:</strong> {{ completed_lectures }}</p>
+
+<hr>
+
+<h2>Account Settings</h2>
+
+<p>
+    <a href="{% url 'accounts:edit_profile' %}">
+        Edit Profile
+    </a>
+</p>
+
+<p>
+    <a href="{% url 'accounts:change_password' %}">
+        Change Password
+    </a>
+</p>
+
+{% endblock %}

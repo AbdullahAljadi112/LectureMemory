@@ -18,14 +18,15 @@
     {% csrf_token %}
 
     <div>
-        <label for="username">Username</label>
+        <label for="username">Username or Email</label>
 
         <input
             type="text"
             id="username"
             name="username"
-            placeholder="Enter your username"
+            placeholder="Enter your username or email"
             value="{{ request.POST.username|default:'' }}"
+            autocomplete="username"
             required
         >
     </div>
@@ -38,8 +39,21 @@
             id="password"
             name="password"
             placeholder="Enter your password"
+            autocomplete="current-password"
             required
         >
+    </div>
+
+    <div>
+        <label for="remember_me">
+            <input
+                type="checkbox"
+                id="remember_me"
+                name="remember_me"
+                {% if request.POST.remember_me %}checked{% endif %}
+            >
+            Remember Me
+        </label>
     </div>
 
     <button type="submit">
@@ -47,6 +61,12 @@
     </button>
 
 </form>
+
+<p>
+    <a href="{% url 'accounts:password_reset' %}">
+        Forgot Password?
+    </a>
+</p>
 
 <p>
     Don't have an account?
