@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Profile | LectureMemory</title>
+</head>
+<body>
+
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+
+    <h1>My Profile</h1>
+
+    <p>Welcome, {{ user.username }}</p>
+
+    <p>Username: {{ user.username }}</p>
+    <p>First Name: {{ user.first_name }}</p>
+    <p>Last Name: {{ user.last_name }}</p>
+    <p>Email: {{ user.email }}</p>
+    <p>Joined: {{ user.date_joined }}</p>
+
+    <form method="POST"
+          action="{% url 'accounts:logout' %}">
+
+        {% csrf_token %}
+
+        <button type="submit">Logout</button>
+    </form>
+
+</body>
+</html>
