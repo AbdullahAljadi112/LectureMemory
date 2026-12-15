@@ -6,7 +6,6 @@ from django.contrib import messages
 from .models import Lecture
 from .forms import LectureForm
 
-
 @login_required
 def lecture_list(request):
     lectures = Lecture.objects.filter(
