@@ -1,6 +1,9 @@
-
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+
+from lectures.models import Lecture
+
 from .models import Subject
 from .forms import SubjectForm
 
@@ -65,8 +68,29 @@ def subject_delete(request, pk):
         Subject, pk=pk, user=request.user
     )
 
+    # Check for active lecture processing
+    has_active_processing = Lecture.objects.filter(
+        subject=subject,
+        status='processing'
+    ).exists()
+
+    if has_active_processing:
+
+        messages.warning(
+            request,
+            'You cannot delete this subject while one of its lectures is being processed.'
+        )
+
+        return redirect('subjects:subject_list')
+
     if request.method == 'POST':
         subject.delete()
+
+        messages.success(
+            request,
+            'Subject deleted successfully.'
+        )
+
         return redirect('subjects:subject_list')
 
     return render(request, 'subjects/subject_confirm_delete.html', {

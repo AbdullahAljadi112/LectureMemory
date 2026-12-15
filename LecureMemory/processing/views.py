@@ -1,7 +1,7 @@
-
 import logging
 import tempfile
 from pathlib import Path
+from threading import Thread
 
 from django.shortcuts import (
     render,
@@ -11,9 +11,10 @@ from django.shortcuts import (
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.files.base import ContentFile
-from django.views.decorators.http import require_POST
-from django.db import transaction
+from django.views.decorators.http import require_POST, require_GET
+from django.db import transaction, close_old_connections
 from django.db.models import Q
+from django.http import JsonResponse
 
 from lectures.models import Lecture
 from .models import ProcessingJob
@@ -31,111 +32,36 @@ logger = logging.getLogger(__name__)
 
 
 # ==========================================
-# Processing List
+# Background Processing
 # ==========================================
 
-@login_required
-def processing_list(request):
+def process_lecture_background(job_id):
 
-    jobs = ProcessingJob.objects.filter(
-        lecture__user=request.user
-    ).select_related(
-        'lecture',
-        'lecture__subject'
-    ).order_by('-created_at', '-pk')
+    close_old_connections()
 
-    return render(
-        request,
-        'processing/processing_list.html',
-        {'jobs': jobs}
-    )
-
-
-# ==========================================
-# Start Processing
-# ==========================================
-
-@login_required
-@require_POST
-def start_processing(request, lecture_id):
-
-    lecture = get_object_or_404(
-        Lecture,
-        id=lecture_id,
-        user=request.user
-    )
-
-    # Check available files
-    has_pdf = bool(lecture.pdf_file)
-    has_video = bool(lecture.video_file)
-
-    # Require at least one file
-    if not has_pdf and not has_video:
-
-        messages.error(
-            request,
-            'Please upload at least one PDF or video file.'
-        )
-
-        return redirect(
-            'lectures:lecture_detail',
-            pk=lecture.pk
-        )
-
-    job, created = ProcessingJob.objects.get_or_create(
-        lecture=lecture
-    )
-
-    # Prevent duplicate processing
-    with transaction.atomic():
-
-        updated = ProcessingJob.objects.filter(
-            pk=job.pk,
-            status__in=['pending', 'failed']
-        ).update(
-            status='extracting',
-            progress=5,
-            error_message=''
-        )
-
-        if not updated:
-
-            messages.info(
-                request,
-                'A processing job already exists.'
-            )
-
-            return redirect(
-                'processing:processing_detail',
-                pk=job.pk
-            )
-
-        job.refresh_from_db()
-
-        lecture.status = 'processing'
-        lecture.save(
-            update_fields=['status', 'updated_at']
-        )
-
-        job.completed_at = None
-        job.extracted_text = ''
-        job.transcript = ''
-        job.analysis_result = {}
-        job.mark_started()
-
-    stage = 'PDF extraction'
+    job = None
+    lecture = None
+    stage = 'Initialization'
 
     try:
 
-        # Stage 1: Extract PDF text if available
-        if has_pdf:
+        job = ProcessingJob.objects.select_related(
+            'lecture'
+        ).get(pk=job_id)
 
+        lecture = job.lecture
+
+        has_pdf = bool(lecture.pdf_file)
+        has_video = bool(lecture.video_file)
+
+        # Stage 1: Extract PDF text
+        stage = 'PDF extraction'
+
+        if has_pdf:
             job.extracted_text = extract_pdf_text(
                 lecture.pdf_file.path
             )
-
         else:
-
             job.extracted_text = ''
 
         job.progress = 25
@@ -144,10 +70,10 @@ def start_processing(request, lecture_id):
         )
         job.save()
 
-        # Stage 2: Transcribe video if available
-        if has_video:
+        # Stage 2: Transcribe video
+        stage = 'Video transcription'
 
-            stage = 'Video transcription'
+        if has_video:
 
             with tempfile.TemporaryDirectory() as temp_dir:
 
@@ -163,18 +89,19 @@ def start_processing(request, lecture_id):
                 )
 
         else:
-
             job.transcript = ''
 
         job.progress = 50
         job.status = 'analyzing'
         job.save()
 
-        # Ensure there is content to analyze
+        # Validate extracted content
         stage = 'Content validation'
 
-        if not job.extracted_text.strip() and not job.transcript.strip():
-
+        if (
+            not job.extracted_text.strip()
+            and not job.transcript.strip()
+        ):
             raise ValueError(
                 'No readable lecture content was found.'
             )
@@ -213,44 +140,233 @@ def start_processing(request, lecture_id):
             save=False
         )
 
-        job.mark_completed()
+        with transaction.atomic():
 
-        lecture.status = 'completed'
-        lecture.save(
-            update_fields=['status', 'updated_at']
-        )
+            job.mark_completed()
 
-        messages.success(
-            request,
-            'Lecture processed successfully!'
+            lecture.status = 'completed'
+            lecture.save(
+                update_fields=['status', 'updated_at']
+            )
+
+        logger.info(
+            "Processing completed for job %s",
+            job_id
         )
 
     except Exception:
 
         logger.exception(
             "Processing failed for job %s at %s",
-            job.pk,
+            job_id,
             stage
         )
 
-        job.mark_failed(
-            f"Processing failed during: {stage}."
+        if job is not None and lecture is not None:
+
+            try:
+
+                with transaction.atomic():
+
+                    job.mark_failed(
+                        f"Processing failed during: {stage}."
+                    )
+
+                    lecture.status = 'failed'
+                    lecture.save(
+                        update_fields=['status', 'updated_at']
+                    )
+
+            except Exception:
+
+                logger.exception(
+                    "Could not update failed job %s",
+                    job_id
+                )
+
+    finally:
+
+        close_old_connections()
+
+
+# ==========================================
+# Launch Background Thread
+# ==========================================
+
+def launch_background_processing(job_id):
+
+    try:
+
+        worker = Thread(
+            target=process_lecture_background,
+            args=(job_id,),
+            daemon=True,
+            name=f"lecture-processing-{job_id}"
         )
 
-        lecture.status = 'failed'
+        worker.start()
+
+    except Exception:
+
+        logger.exception(
+            "Could not start background job %s",
+            job_id
+        )
+
+        with transaction.atomic():
+
+            job = ProcessingJob.objects.select_related(
+                'lecture'
+            ).get(pk=job_id)
+
+            job.mark_failed(
+                'Could not start background processing.'
+            )
+
+            lecture = job.lecture
+            lecture.status = 'failed'
+            lecture.save(
+                update_fields=['status', 'updated_at']
+            )
+
+
+# ==========================================
+# Processing List
+# ==========================================
+
+@login_required
+def processing_list(request):
+
+    jobs = ProcessingJob.objects.filter(
+        lecture__user=request.user
+    ).select_related(
+        'lecture',
+        'lecture__subject'
+    ).order_by('-created_at', '-pk')
+
+    return render(
+        request,
+        'processing/processing_list.html',
+        {'jobs': jobs}
+    )
+
+
+# ==========================================
+# Start Processing
+# ==========================================
+
+@login_required
+@require_POST
+def start_processing(request, lecture_id):
+
+    lecture = get_object_or_404(
+        Lecture,
+        id=lecture_id,
+        user=request.user
+    )
+
+    has_pdf = bool(lecture.pdf_file)
+    has_video = bool(lecture.video_file)
+
+    if not has_pdf and not has_video:
+
+        messages.error(
+            request,
+            'Please upload at least one PDF or video file.'
+        )
+
+        return redirect(
+            'lectures:lecture_detail',
+            pk=lecture.pk
+        )
+
+    job, created = ProcessingJob.objects.get_or_create(
+        lecture=lecture
+    )
+
+    with transaction.atomic():
+
+        updated = ProcessingJob.objects.filter(
+            pk=job.pk,
+            status__in=['pending', 'failed']
+        ).update(
+            status='extracting',
+            progress=5,
+            error_message=''
+        )
+
+        if not updated:
+
+            messages.info(
+                request,
+                'A processing job already exists.'
+            )
+
+            return redirect(
+                'processing:processing_detail',
+                pk=job.pk
+            )
+
+        job.refresh_from_db()
+
+        lecture.status = 'processing'
         lecture.save(
             update_fields=['status', 'updated_at']
         )
 
-        messages.error(
-            request,
-            'Processing failed. Please try again.'
+        job.completed_at = None
+        job.extracted_text = ''
+        job.transcript = ''
+        job.analysis_result = {}
+
+        job.mark_started()
+
+        # Start the thread after the database commit
+        transaction.on_commit(
+            lambda job_id=job.pk:
+                launch_background_processing(job_id)
         )
+
+    messages.info(
+        request,
+        'Lecture processing has started in the background.'
+    )
 
     return redirect(
         'processing:processing_detail',
         pk=job.pk
     )
+
+
+# ==========================================
+# Processing Status API
+# ==========================================
+
+@login_required
+@require_GET
+def processing_status(request, pk):
+
+    job = get_object_or_404(
+        ProcessingJob,
+        pk=pk,
+        lecture__user=request.user
+    )
+
+    response = JsonResponse({
+        'id': job.pk,
+        'status': job.status,
+        'status_display': job.get_status_display(),
+        'progress': job.progress,
+        'error_message': job.error_message,
+        'is_finished': job.status in [
+            'completed',
+            'failed'
+        ],
+    })
+
+    response['Cache-Control'] = 'no-store'
+
+    return response
 
 
 # ==========================================
@@ -272,7 +388,6 @@ def processing_detail(request, pk):
         pk=pk
     )
 
-    # Previous job in the processing list
     previous_job = jobs.filter(
         Q(created_at__gt=job.created_at) |
         Q(created_at=job.created_at, pk__gt=job.pk)
@@ -281,7 +396,6 @@ def processing_detail(request, pk):
         'pk'
     ).first()
 
-    # Next job in the processing list
     next_job = jobs.filter(
         Q(created_at__lt=job.created_at) |
         Q(created_at=job.created_at, pk__lt=job.pk)
@@ -317,7 +431,6 @@ def processing_delete(request, pk):
             lecture__user=request.user
         )
 
-        # Prevent deleting an active processing job
         if job.status not in [
             'pending',
             'completed',
@@ -335,26 +448,25 @@ def processing_delete(request, pk):
 
         lecture = job.lecture
 
-        # Keep the generated file information
         storage = job.enhanced_pdf.storage
         file_name = job.enhanced_pdf.name
 
-        # Delete the processing record
         job.delete()
 
-        # Reset lecture status
         lecture.status = 'pending'
         lecture.save(
             update_fields=['status', 'updated_at']
         )
 
-        # Delete generated PDF after database commit
         if file_name:
 
             def delete_generated_file():
+
                 try:
                     storage.delete(file_name)
+
                 except Exception:
+
                     logger.exception(
                         "Could not delete enhanced PDF: %s",
                         file_name
