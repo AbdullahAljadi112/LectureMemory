@@ -7,7 +7,9 @@
 
 <h1>Upload New Lecture</h1>
 
-<p>Upload your original PDF and lecture recording.</p>
+<p>Upload a PDF, a lecture recording, or both.</p>
+
+<p>At least one file is required.</p>
 
 <form method="POST" enctype="multipart/form-data">
 
@@ -34,14 +36,26 @@
     </div>
 
     <div>
-        <label for="{{ form.pdf_file.id_for_label }}">PDF File</label>
+        <label for="{{ form.pdf_file.id_for_label }}">
+            PDF File
+        </label>
+
         {{ form.pdf_file }}
+
+        <small>{{ form.pdf_file.help_text }}</small>
+
         {{ form.pdf_file.errors }}
     </div>
 
     <div>
-        <label for="{{ form.video_file.id_for_label }}">Video File</label>
+        <label for="{{ form.video_file.id_for_label }}">
+            Video File
+        </label>
+
         {{ form.video_file }}
+
+        <small>{{ form.video_file.help_text }}</small>
+
         {{ form.video_file.errors }}
     </div>
 

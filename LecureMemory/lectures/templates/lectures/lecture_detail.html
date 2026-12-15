@@ -1,3 +1,4 @@
+
 {% extends 'main/base.html' %}
 
 {% block title %}{{ lecture.title }} | LectureMemory{% endblock %}
@@ -20,16 +21,38 @@
 
 <p>
     PDF:
-    <a href="{{ lecture.pdf_file.url }}" target="_blank">
-        View PDF
-    </a>
+
+    {% if lecture.pdf_file %}
+
+        <a href="{{ lecture.pdf_file.url }}"
+           target="_blank"
+           rel="noopener noreferrer">
+            View PDF
+        </a>
+
+    {% else %}
+
+        Not uploaded.
+
+    {% endif %}
 </p>
 
 <p>
     Video:
-    <a href="{{ lecture.video_file.url }}" target="_blank">
-        View Video
-    </a>
+
+    {% if lecture.video_file %}
+
+        <a href="{{ lecture.video_file.url }}"
+           target="_blank"
+           rel="noopener noreferrer">
+            View Video
+        </a>
+
+    {% else %}
+
+        Not uploaded.
+
+    {% endif %}
 </p>
 
 <hr>
@@ -46,7 +69,7 @@
         View Processing Details
     </a>
 
-{% else %}
+{% elif lecture.pdf_file or lecture.video_file %}
 
     <form method="POST"
           action="{% url 'processing:start_processing' lecture.pk %}">
@@ -58,6 +81,10 @@
         </button>
 
     </form>
+
+{% else %}
+
+    <p>Please upload at least one file before processing.</p>
 
 {% endif %}
 

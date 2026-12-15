@@ -22,4 +22,10 @@ urlpatterns = [
         views.processing_detail,
         name='processing_detail'
     ),
+
+    path(
+        '<int:pk>/delete/',
+        views.processing_delete,
+        name='processing_delete'
+    ),
 ]

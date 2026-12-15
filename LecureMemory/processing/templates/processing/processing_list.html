@@ -29,6 +29,52 @@
                 View Details
             </a>
         </p>
+
+        {% if job.status == 'completed' and job.enhanced_pdf %}
+
+            <p>
+                <a href="{{ job.enhanced_pdf.url }}" download>
+                    Download Enhanced PDF
+                </a>
+            </p>
+
+        {% endif %}
+
+        {% if job.status == 'failed' or job.status == 'pending' %}
+
+            <form method="post"
+                  action="{% url 'processing:start_processing' job.lecture.pk %}">
+
+                {% csrf_token %}
+
+                <button type="submit">
+                    {% if job.status == 'failed' %}
+                        Retry Processing
+                    {% else %}
+                        Start Processing
+                    {% endif %}
+                </button>
+
+            </form>
+
+        {% endif %}
+
+        {% if job.status == 'completed' or job.status == 'failed' or job.status == 'pending' %}
+
+            <form method="post"
+                  action="{% url 'processing:processing_delete' job.pk %}"
+                  onsubmit="return confirm('Delete this processing job? Your original lecture files will be kept.');">
+
+                {% csrf_token %}
+
+                <button type="submit">
+                    Delete
+                </button>
+
+            </form>
+
+        {% endif %}
+
     </div>
 
     <hr>
