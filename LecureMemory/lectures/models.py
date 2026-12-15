@@ -31,6 +31,7 @@ class Lecture(models.Model):
 
     pdf_file = models.FileField(
         upload_to='lectures/pdfs/',
+        blank=True,
         validators=[
             FileExtensionValidator(['pdf'])
         ]
@@ -38,6 +39,7 @@ class Lecture(models.Model):
 
     video_file = models.FileField(
         upload_to='lectures/videos/',
+        blank=True,
         validators=[
             FileExtensionValidator(['mp4', 'mov', 'mkv'])
         ]

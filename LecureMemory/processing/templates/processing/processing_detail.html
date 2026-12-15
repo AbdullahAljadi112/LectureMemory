@@ -1,3 +1,4 @@
+
 {% extends 'main/base.html' %}
 
 {% block title %}Processing Details | LectureMemory{% endblock %}
@@ -6,7 +7,31 @@
 
 <h1>Processing Details</h1>
 
+<nav>
+    <a href="{% url 'processing:processing_list' %}">
+        Back to Processing
+    </a>
+
+    {% if previous_job %}
+        |
+        <a href="{% url 'processing:processing_detail' previous_job.pk %}">
+            Previous
+        </a>
+    {% endif %}
+
+    {% if next_job %}
+        |
+        <a href="{% url 'processing:processing_detail' next_job.pk %}">
+            Next
+        </a>
+    {% endif %}
+</nav>
+
+<hr>
+
 <h2>{{ job.lecture.title }}</h2>
+
+<p>Subject: {{ job.lecture.subject }}</p>
 
 <p>Status: {{ job.get_status_display }}</p>
 
@@ -122,9 +147,29 @@
 
 <hr>
 
+{% if job.status == 'completed' or job.status == 'failed' or job.status == 'pending' %}
+
+    <form method="POST"
+          action="{% url 'processing:processing_delete' job.pk %}"
+          onsubmit="return confirm('Delete this processing job? Your original lecture files will be kept.');">
+
+        {% csrf_token %}
+
+        <button type="submit">
+            Delete Processing Job
+        </button>
+
+    </form>
+
+{% endif %}
+
+<hr>
+
 <a href="{% url 'lectures:lecture_detail' job.lecture.pk %}">
     Back to Lecture
 </a>
+
+|
 
 <a href="{% url 'processing:processing_list' %}">
     Back to Processing

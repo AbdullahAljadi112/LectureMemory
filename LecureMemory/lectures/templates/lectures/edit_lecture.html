@@ -9,6 +9,8 @@
 
 <p>Update {{ lecture.title }}</p>
 
+<p>Keep or upload at least one file: a PDF or a video.</p>
+
 <form method="POST" enctype="multipart/form-data">
 
     {% csrf_token %}
@@ -35,13 +37,21 @@
 
     <div>
         <label>PDF File</label>
+
         {{ form.pdf_file }}
+
+        <small>{{ form.pdf_file.help_text }}</small>
+
         {{ form.pdf_file.errors }}
     </div>
 
     <div>
         <label>Video File</label>
+
         {{ form.video_file }}
+
+        <small>{{ form.video_file.help_text }}</small>
+
         {{ form.video_file.errors }}
     </div>
 
