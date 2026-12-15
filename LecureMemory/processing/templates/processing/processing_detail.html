@@ -1,45 +1,197 @@
-
 {% extends 'main/base.html' %}
 
 {% block title %}Processing Details | LectureMemory{% endblock %}
 
 {% block content %}
 
-<h1>Processing Details</h1>
+<style>
+    .processing-stages {
+        list-style: none;
+        padding: 0;
+    }
+
+    .processing-stage {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px;
+        margin-bottom: 12px;
+        border: 1px solid rgba(128, 128, 128, 0.25);
+        border-radius: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .stage-icon {
+        font-size: 26px;
+        min-width: 34px;
+        text-align: center;
+    }
+
+    .stage-info {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .stage-label {
+        font-weight: 600;
+    }
+
+    .stage-state {
+        font-size: 13px;
+        opacity: 0.8;
+    }
+
+    .processing-stage.active {
+        border-color: #3b82f6;
+        background: rgba(59, 130, 246, 0.08);
+    }
+
+    .processing-stage.active .stage-icon {
+        animation: processingPulse 1.2s infinite;
+    }
+
+    .processing-stage.completed {
+        border-color: #22c55e;
+        background: rgba(34, 197, 94, 0.08);
+    }
+
+    .processing-stage.completed .stage-state {
+        color: #16a34a;
+    }
+
+    .processing-stage.skipped {
+        opacity: 0.6;
+    }
+
+    .processing-stage.failed {
+        border-color: #ef4444;
+        background: rgba(239, 68, 68, 0.08);
+    }
+
+    .processing-stage.failed .stage-state {
+        color: #ef4444;
+    }
+
+    #processing-progress-bar {
+        width: 100%;
+        height: 16px;
+        accent-color: #22c55e;
+    }
+
+    #processing-message {
+        padding: 14px;
+        border-radius: 10px;
+        background: rgba(59, 130, 246, 0.08);
+        border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+
+    .processing-success {
+        padding: 16px;
+        border-radius: 12px;
+        border: 1px solid #22c55e;
+        background: rgba(34, 197, 94, 0.08);
+        margin-bottom: 16px;
+    }
+
+    .processing-error {
+        padding: 16px;
+        border-radius: 12px;
+        border: 1px solid #ef4444;
+        background: rgba(239, 68, 68, 0.08);
+        margin-bottom: 16px;
+    }
+
+    @keyframes processingPulse {
+        0%, 100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        50% {
+            transform: scale(1.2);
+            opacity: 0.6;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .processing-stage.active .stage-icon {
+            animation: none;
+        }
+    }
+</style>
+
+
+<h1>⚙️ Processing Details</h1>
 
 <nav>
     <a href="{% url 'processing:processing_list' %}">
-        Back to Processing
+        ← Back to Processing
     </a>
 
     {% if previous_job %}
         |
         <a href="{% url 'processing:processing_detail' previous_job.pk %}">
-            Previous
+            ⬅️ Previous
         </a>
     {% endif %}
 
     {% if next_job %}
         |
         <a href="{% url 'processing:processing_detail' next_job.pk %}">
-            Next
+            Next ➡️
         </a>
     {% endif %}
 </nav>
 
 <hr>
 
-<h2>{{ job.lecture.title }}</h2>
+<h2>📚 {{ job.lecture.title }}</h2>
 
-<p>Subject: {{ job.lecture.subject }}</p>
+<p>📁 Subject: {{ job.lecture.subject }}</p>
 
-<p>Status: {{ job.get_status_display }}</p>
+<p>
+    Status:
+    <strong id="processing-status">
+        {{ job.get_status_display }}
+    </strong>
+</p>
 
-<p>Progress: {{ job.progress }}%</p>
+<p>
+    📊 Progress:
+    <strong id="processing-progress">{{ job.progress }}</strong>%
+</p>
 
-<progress value="{{ job.progress }}" max="100"></progress>
+<progress
+    id="processing-progress-bar"
+    value="{{ job.progress }}"
+    max="100"
+    aria-label="Processing progress">
+</progress>
+
+
+{% if job.status == 'extracting' or job.status == 'transcribing' or job.status == 'analyzing' or job.status == 'generating' %}
+
+    <p id="processing-message" role="status" aria-live="polite">
+        ⏳ AI is processing your lecture in the background.
+        You can safely navigate to other pages.
+    </p>
+
+{% endif %}
+
+
+{% if job.status == 'completed' %}
+
+    <div class="processing-success">
+        🎉 <strong>Processing completed successfully!</strong>
+
+        <p>Your enhanced lecture is ready to download.</p>
+    </div>
+
+{% endif %}
 
 <hr>
+
 
 {% if job.status == 'pending' or job.status == 'failed' %}
 
@@ -49,73 +201,172 @@
         {% csrf_token %}
 
         <button type="submit">
-            Start / Retry AI Processing
+            🚀 Start / Retry AI Processing
         </button>
 
     </form>
 
 {% endif %}
 
+
 {% if job.status == 'failed' %}
 
-    <h3>Processing Error</h3>
+    <div class="processing-error">
 
-    <p>{{ job.error_message }}</p>
+        <h3>❌ Processing Error</h3>
+
+        <p>{{ job.error_message }}</p>
+
+    </div>
 
 {% endif %}
 
-<h3>Processing Stages</h3>
 
-<ul>
-    <li>PDF Extraction</li>
-    <li>Video Transcription</li>
-    <li>AI Content Analysis</li>
-    <li>Enhanced PDF Generation</li>
+<h3>🚀 Processing Stages</h3>
+
+<ul class="processing-stages">
+
+    <li class="processing-stage"
+        id="stage-extracting"
+        data-skipped="{% if not job.lecture.pdf_file %}true{% else %}false{% endif %}">
+
+        <span class="stage-icon">⚪</span>
+
+        <div class="stage-info">
+
+            <span class="stage-label">
+                📄 PDF Extraction
+            </span>
+
+            <span class="stage-state">
+                Waiting
+            </span>
+
+        </div>
+
+    </li>
+
+
+    <li class="processing-stage"
+        id="stage-transcribing"
+        data-skipped="{% if not job.lecture.video_file %}true{% else %}false{% endif %}">
+
+        <span class="stage-icon">⚪</span>
+
+        <div class="stage-info">
+
+            <span class="stage-label">
+                🎙️ Video Transcription
+            </span>
+
+            <span class="stage-state">
+                Waiting
+            </span>
+
+        </div>
+
+    </li>
+
+
+    <li class="processing-stage"
+        id="stage-analyzing">
+
+        <span class="stage-icon">⚪</span>
+
+        <div class="stage-info">
+
+            <span class="stage-label">
+                🧠 AI Content Analysis
+            </span>
+
+            <span class="stage-state">
+                Waiting
+            </span>
+
+        </div>
+
+    </li>
+
+
+    <li class="processing-stage"
+        id="stage-generating">
+
+        <span class="stage-icon">⚪</span>
+
+        <div class="stage-info">
+
+            <span class="stage-label">
+                📑 Enhanced PDF Generation
+            </span>
+
+            <span class="stage-state">
+                Waiting
+            </span>
+
+        </div>
+
+    </li>
+
 </ul>
 
 <hr>
 
-<h3>Extracted PDF Text</h3>
+
+<h3>📄 Extracted PDF Text</h3>
 
 {% if job.extracted_text %}
 
     <details>
-        <summary>Show PDF Text</summary>
 
-        <div style="white-space: pre-wrap;">
+        <summary>👁️ Show PDF Text</summary>
+
+        <div dir="auto" style="white-space: pre-wrap;">
             {{ job.extracted_text }}
         </div>
+
     </details>
+
+{% elif not job.lecture.pdf_file %}
+
+    <p>⏭️ No PDF file was uploaded.</p>
 
 {% else %}
 
-    <p>Not available yet.</p>
+    <p>⏳ Not available yet.</p>
 
 {% endif %}
 
 <hr>
 
-<h3>Video Transcript</h3>
+
+<h3>🎙️ Video Transcript</h3>
 
 {% if job.transcript %}
 
     <details>
-        <summary>Show Video Transcript</summary>
+
+        <summary>👁️ Show Video Transcript</summary>
 
         <div dir="auto" style="white-space: pre-wrap;">
             {{ job.transcript }}
         </div>
+
     </details>
+
+{% elif not job.lecture.video_file %}
+
+    <p>⏭️ No video file was uploaded.</p>
 
 {% else %}
 
-    <p>Not available yet.</p>
+    <p>⏳ Not available yet.</p>
 
 {% endif %}
 
 <hr>
 
-<h3>AI Analysis</h3>
+
+<h3>🧠 AI Analysis</h3>
 
 {% if job.analysis_result.content %}
 
@@ -125,27 +376,35 @@
 
 {% else %}
 
-    <p>Not available yet.</p>
+    <p>⏳ Not available yet.</p>
 
 {% endif %}
 
 <hr>
 
-<h3>Enhanced Lecture PDF</h3>
+
+<h3>📚 Enhanced Lecture PDF</h3>
 
 {% if job.status == 'completed' and job.enhanced_pdf %}
 
-    <a href="{{ job.enhanced_pdf.url }}" download>
-        Download Enhanced PDF
-    </a>
+    <div class="processing-success">
+
+        <p>✅ Your enhanced PDF is ready!</p>
+
+        <a href="{{ job.enhanced_pdf.url }}" download>
+            📥 Download Enhanced PDF
+        </a>
+
+    </div>
 
 {% else %}
 
-    <p>Enhanced PDF is not ready yet.</p>
+    <p>⏳ Enhanced PDF is not ready yet.</p>
 
 {% endif %}
 
 <hr>
+
 
 {% if job.status == 'completed' or job.status == 'failed' or job.status == 'pending' %}
 
@@ -156,7 +415,7 @@
         {% csrf_token %}
 
         <button type="submit">
-            Delete Processing Job
+            🗑️ Delete Processing Job
         </button>
 
     </form>
@@ -165,14 +424,310 @@
 
 <hr>
 
+
 <a href="{% url 'lectures:lecture_detail' job.lecture.pk %}">
-    Back to Lecture
+    📚 Back to Lecture
 </a>
 
 |
 
 <a href="{% url 'processing:processing_list' %}">
-    Back to Processing
+    ⚙️ Back to Processing
 </a>
+
+
+<!-- Live Processing Updates -->
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const initialStatus = "{{ job.status|escapejs }}";
+
+    const initialProgress = Number("{{ job.progress }}");
+
+    const activeStatuses = [
+        'extracting',
+        'transcribing',
+        'analyzing',
+        'generating'
+    ];
+
+    const statusUrl =
+        "{% url 'processing:processing_status' job.pk %}";
+
+    const statusElement = document.getElementById(
+        'processing-status'
+    );
+
+    const progressElement = document.getElementById(
+        'processing-progress'
+    );
+
+    const progressBar = document.getElementById(
+        'processing-progress-bar'
+    );
+
+    const messageElement = document.getElementById(
+        'processing-message'
+    );
+
+    const stageMessages = {
+        extracting: '📄 Preparing lecture content...',
+        transcribing: '🎙️ Converting video audio into text...',
+        analyzing: '🧠 AI is analyzing your lecture...',
+        generating: '📑 Creating your enhanced PDF...'
+    };
+
+    const statusIcons = {
+        pending: '⚪',
+        extracting: '📄',
+        transcribing: '🎙️',
+        analyzing: '🧠',
+        generating: '📑',
+        completed: '✅',
+        failed: '❌'
+    };
+
+
+    // Update processing stage cards
+    function updateStages(status, progress) {
+
+        let currentIndex = activeStatuses.indexOf(status);
+
+        // Estimate failed stage from last saved progress
+        if (status === 'failed') {
+
+            if (progress >= 75) {
+                currentIndex = 3;
+            } else if (progress >= 50) {
+                currentIndex = 2;
+            } else if (progress >= 25) {
+                currentIndex = 1;
+            } else {
+                currentIndex = 0;
+            }
+
+        }
+
+        activeStatuses.forEach(function (stage, index) {
+
+            const element = document.getElementById(
+                'stage-' + stage
+            );
+
+            if (!element) {
+                return;
+            }
+
+            const icon = element.querySelector('.stage-icon');
+
+            const state = element.querySelector('.stage-state');
+
+            element.classList.remove(
+                'active',
+                'completed',
+                'skipped',
+                'failed'
+            );
+
+
+            // Skipped stages
+            if (element.dataset.skipped === 'true') {
+
+                element.classList.add('skipped');
+
+                icon.textContent = '⏭️';
+
+                state.textContent = 'Skipped - No file uploaded';
+
+            }
+
+
+            // Completed stages
+            else if (
+                status === 'completed' ||
+                index < currentIndex
+            ) {
+
+                element.classList.add('completed');
+
+                icon.textContent = '✅';
+
+                state.textContent = 'Completed';
+
+            }
+
+
+            // Failed stage
+            else if (
+                status === 'failed' &&
+                index === currentIndex
+            ) {
+
+                element.classList.add('failed');
+
+                icon.textContent = '❌';
+
+                state.textContent = 'Failed';
+
+            }
+
+
+            // Current active stage
+            else if (
+                activeStatuses.includes(status) &&
+                index === currentIndex
+            ) {
+
+                element.classList.add('active');
+
+                icon.textContent = '⏳';
+
+                state.textContent = 'In progress...';
+
+            }
+
+
+            // Waiting stages
+            else {
+
+                icon.textContent = '⚪';
+
+                state.textContent = 'Waiting';
+
+            }
+
+        });
+
+    }
+
+
+    // Fetch current processing status
+    async function updateProcessingStatus() {
+
+        try {
+
+            const response = await fetch(statusUrl, {
+
+                method: 'GET',
+
+                cache: 'no-store',
+
+                headers: {
+                    'Accept': 'application/json'
+                }
+
+            });
+
+            if (!response.ok || response.redirected) {
+
+                throw new Error(
+                    'Could not fetch processing status.'
+                );
+
+            }
+
+            const data = await response.json();
+
+
+            // Update status and progress
+            statusElement.textContent =
+                (statusIcons[data.status] || '') +
+                ' ' +
+                data.status_display;
+
+            progressElement.textContent = data.progress;
+
+            progressBar.value = data.progress;
+
+
+            // Update stage cards
+            updateStages(
+                data.status,
+                data.progress
+            );
+
+
+            // Processing completed or failed
+            if (data.is_finished) {
+
+                if (messageElement) {
+
+                    messageElement.textContent =
+                        data.status === 'completed'
+                        ? '🎉 Processing completed successfully!'
+                        : '❌ Processing failed. Loading details...';
+
+                }
+
+                setTimeout(function () {
+
+                    window.location.reload();
+
+                }, 800);
+
+                return;
+
+            }
+
+
+            // Display current processing message
+            if (messageElement) {
+
+                messageElement.textContent =
+                    stageMessages[data.status] ||
+                    '⏳ Processing your lecture...';
+
+            }
+
+        } catch (error) {
+
+            console.error(
+                'Processing status error:',
+                error
+            );
+
+            if (messageElement) {
+
+                messageElement.textContent =
+                    '⚠️ Could not update status. Retrying...';
+
+            }
+
+        }
+
+
+        // Check status again after 2 seconds
+        setTimeout(
+            updateProcessingStatus,
+            2000
+        );
+
+    }
+
+
+    // Initialize stage cards
+    updateStages(
+        initialStatus,
+        initialProgress
+    );
+
+
+    // Initialize status emoji
+    statusElement.textContent =
+        (statusIcons[initialStatus] || '') +
+        ' ' +
+        statusElement.textContent.trim();
+
+
+    // Start polling only for active processing jobs
+    if (activeStatuses.includes(initialStatus)) {
+
+        updateProcessingStatus();
+
+    }
+
+});
+</script>
 
 {% endblock %}

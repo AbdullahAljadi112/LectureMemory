@@ -1,4 +1,3 @@
-
 from django.urls import path
 from . import views
 
@@ -21,6 +20,12 @@ urlpatterns = [
         '<int:pk>/',
         views.processing_detail,
         name='processing_detail'
+    ),
+
+    path(
+        '<int:pk>/status/',
+        views.processing_status,
+        name='processing_status'
     ),
 
     path(

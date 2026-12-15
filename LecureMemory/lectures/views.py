@@ -1,10 +1,10 @@
-
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 
 from .models import Lecture
 from .forms import LectureForm
+
 
 @login_required
 def lecture_list(request):
@@ -71,6 +71,19 @@ def edit_lecture(request, pk):
         user=request.user
     )
 
+    # Prevent editing during AI processing
+    if lecture.status == 'processing':
+
+        messages.warning(
+            request,
+            'You cannot edit this lecture while AI processing is running.'
+        )
+
+        return redirect(
+            'lectures:lecture_detail',
+            pk=lecture.pk
+        )
+
     if request.method == 'POST':
         form = LectureForm(
             request.POST,
@@ -110,6 +123,19 @@ def delete_lecture(request, pk):
         pk=pk,
         user=request.user
     )
+
+    # Prevent deleting during AI processing
+    if lecture.status == 'processing':
+
+        messages.warning(
+            request,
+            'You cannot delete this lecture while AI processing is running.'
+        )
+
+        return redirect(
+            'lectures:lecture_detail',
+            pk=lecture.pk
+        )
 
     if request.method == 'POST':
         lecture.delete()
