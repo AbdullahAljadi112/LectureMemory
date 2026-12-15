@@ -1,25 +1,106 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Subject Form</title>
-</head>
-<body>
+{% extends 'main/base.html' %}
 
-    <h1>Subject Form</h1>
+{% block title %}
+    {% if form.instance.pk %}Edit Subject{% else %}Create Subject{% endif %} | LectureMemory
+{% endblock %}
 
-    <form method="POST">
-        {% csrf_token %}
+{% block content %}
 
-        {{ form.as_p }}
+<div class="subject-page">
 
-        <button type="submit">Save</button>
-    </form>
+    <div class="subject-page-header">
+        <div>
+            <p class="eyebrow">YOUR LEARNING SPACE</p>
 
-    <a href="{% url 'subjects:subject_list' %}">
-        Cancel
-    </a>
+            <h1>
+                {% if form.instance.pk %}
+                    Edit Subject
+                {% else %}
+                    Create New Subject
+                {% endif %}
+            </h1>
 
-</body>
-</html>
+            <p>
+                {% if form.instance.pk %}
+                    Update your subject information.
+                {% else %}
+                    Organize your learning by creating a new subject.
+                {% endif %}
+            </p>
+        </div>
+
+        <a href="{% url 'subjects:subject_list' %}"
+           class="button button-secondary">
+            ← Back to Subjects
+        </a>
+    </div>
+
+    <div class="subject-form-card">
+
+        <div class="subject-form-icon">✦</div>
+
+        <h2>Subject Information</h2>
+
+        <p class="form-description">
+            Enter the details of your subject below.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="subject-field">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small class="helptext">
+                            {{ field.help_text }}
+                        </small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <small class="field-error">
+                            {{ error }}
+                        </small>
+                    {% endfor %}
+
+                </div>
+            {% endfor %}
+
+            <div class="subject-form-actions">
+
+                <a href="{% url 'subjects:subject_list' %}"
+                   class="button button-secondary">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="button button-primary">
+                    {% if form.instance.pk %}
+                        Save Changes →
+                    {% else %}
+                        Create Subject →
+                    {% endif %}
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

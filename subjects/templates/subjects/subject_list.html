@@ -1,41 +1,123 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>My Subjects</title>
-</head>
-<body>
+{% extends 'main/base.html' %}
 
-    <h1>My Subjects</h1>
+{% block title %}My Subjects | LectureMemory{% endblock %}
 
-    <a href="{% url 'subjects:subject_create' %}">
-        Add Subject
-    </a>
+{% block content %}
 
-    <hr>
+<div class="subjects-page">
 
-    {% for subject in subjects %}
+    <!-- Header -->
+    <section class="subjects-header">
 
-        <h2>{{ subject.name }}</h2>
+        <div>
+            <p class="eyebrow">YOUR LEARNING LIBRARY</p>
+            <h1>My Subjects</h1>
+            <p>Organize your courses and keep your knowledge in one place.</p>
+        </div>
 
-        <p>{{ subject.description }}</p>
-
-        <a href="{% url 'subjects:subject_update' subject.pk %}">
-            Edit
+        <a href="{% url 'subjects:subject_create' %}"
+           class="button button-primary">
+            <span>＋</span> Add New Subject
         </a>
 
-        <a href="{% url 'subjects:subject_delete' subject.pk %}">
-            Delete
-        </a>
+    </section>
 
-        <hr>
+    <!-- Subject Summary -->
+    <section class="subjects-summary">
 
-    {% empty %}
+        <div class="subjects-summary-icon">▤</div>
 
-        <p>No subjects found.</p>
+        <div>
+            <span>Total Subjects</span>
+            <strong>{{ subjects|length }}</strong>
+        </div>
 
-    {% endfor %}
+        <div class="subjects-summary-decoration">✦</div>
 
-</body>
-</html>
+    </section>
+
+    <!-- Subjects Grid -->
+    <section class="subjects-grid">
+
+        {% for subject in subjects %}
+
+            <article class="subject-card">
+
+                <div class="subject-card-top">
+
+                    <div class="subject-card-icon">
+                        ✦
+                    </div>
+
+                    <span class="subject-card-number">
+                        {{ forloop.counter|stringformat:"02d" }}
+                    </span>
+
+                </div>
+
+                <div class="subject-card-content">
+
+                    <h2>{{ subject.name }}</h2>
+
+                    <p>
+                        {% if subject.description %}
+                            {{ subject.description|truncatechars:115 }}
+                        {% else %}
+                            No description has been added yet.
+                        {% endif %}
+                    </p>
+
+                </div>
+
+                <div class="subject-card-footer">
+
+                    <span class="subject-card-date">
+                        Created {{ subject.created_at|date:"M j, Y" }}
+                    </span>
+
+                    <div class="subject-card-actions">
+
+                        <a href="{% url 'subjects:subject_update' subject.pk %}"
+                           class="subject-action edit-action">
+                            Edit
+                        </a>
+
+                        <a href="{% url 'subjects:subject_delete' subject.pk %}"
+                           class="subject-action delete-action">
+                            Delete
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <div class="subjects-empty">
+
+                <div class="subjects-empty-icon">✧</div>
+
+                <h2>Your learning journey starts here</h2>
+
+                <p>
+                    You haven't created any subjects yet.
+                    Create your first subject to organize your lectures.
+                </p>
+
+                <a href="{% url 'subjects:subject_create' %}"
+                   class="button button-primary">
+                    ＋ Create Your First Subject
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+{% endblock %}
