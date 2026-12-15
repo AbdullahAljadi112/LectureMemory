@@ -1,7 +1,6 @@
 
 from django import forms
-from .models import Subject
-
+from subjects.models import Subject
 
 class SubjectForm(forms.ModelForm):
     class Meta:
