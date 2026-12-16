@@ -5,54 +5,130 @@
 
 {% block content %}
 
-<h1>My Lectures</h1>
+<div class="lectures-page">
 
-<p>Manage all your uploaded lectures.</p>
-
-<a href="{% url 'lectures:create_lecture' %}">
-    Upload New Lecture
-</a>
-
-<hr>
-
-{% if lectures %}
-
-    {% for lecture in lectures %}
-
+    <div class="lectures-header">
         <div>
-            <h2>{{ lecture.title }}</h2>
-
-            <p>Subject: {{ lecture.subject.name }}</p>
-
-            <p>Status: {{ lecture.get_status_display }}</p>
-
-            <p>Created: {{ lecture.created_at }}</p>
-
-            <a href="{% url 'lectures:lecture_detail' lecture.pk %}">
-                View Details
-            </a>
-
-            <a href="{% url 'lectures:edit_lecture' lecture.pk %}">
-                Edit
-            </a>
-
-            <a href="{% url 'lectures:delete_lecture' lecture.pk %}">
-                Delete
-            </a>
+            <h1>📚 My Lectures</h1>
+            <p>Manage and organize all your lectures.</p>
         </div>
 
-        <hr>
+        <a href="{% url 'lectures:create_lecture' %}"
+           class="lectures-upload-btn">
+            ➕ Upload New Lecture
+        </a>
+    </div>
 
-    {% endfor %}
+    {% if lectures %}
 
-{% else %}
+        <div class="lectures-grid">
 
-    <p>You haven't uploaded any lectures yet.</p>
+            {% for lecture in lectures %}
 
-    <a href="{% url 'lectures:create_lecture' %}">
-        Upload Your First Lecture
-    </a>
+                <article class="lecture-item">
 
-{% endif %}
+                    <div class="lecture-item__icon">📖</div>
+
+                    <h2>{{ lecture.title }}</h2>
+
+                    <p class="lecture-item__meta">
+                        📁 {{ lecture.subject.name }}
+                    </p>
+
+                    <p class="lecture-item__meta">
+                        📅 {{ lecture.created_at|date:"M d, Y" }}
+                    </p>
+
+                    <!-- Status -->
+
+                    {% if lecture.status == 'completed' %}
+                        <span class="lecture-status lecture-status--completed">
+                            ✅ Completed
+                        </span>
+
+                    {% elif lecture.status == 'processing' %}
+                        <span class="lecture-status lecture-status--processing">
+                            ⏳ Processing
+                        </span>
+
+                    {% elif lecture.status == 'failed' %}
+                        <span class="lecture-status lecture-status--failed">
+                            ❌ Failed
+                        </span>
+
+                    {% else %}
+                        <span class="lecture-status lecture-status--pending">
+                            🕒 Pending
+                        </span>
+                    {% endif %}
+
+                    <!-- Files -->
+
+                    <div class="lecture-item__files">
+
+                        {% if lecture.pdf_file %}
+                            <span class="lecture-file">📄 PDF</span>
+                        {% endif %}
+
+                        {% if lecture.video_file %}
+                            <span class="lecture-file">🎥 Video</span>
+                        {% endif %}
+
+                        {% if not lecture.pdf_file and not lecture.video_file %}
+                            <span class="lecture-file">📭 No files</span>
+                        {% endif %}
+
+                    </div>
+
+                    <!-- Actions -->
+
+                    <div class="lecture-item__actions">
+
+                        <a class="lecture-action"
+                           href="{% url 'lectures:lecture_detail' lecture.pk %}">
+                            👁️ View
+                        </a>
+
+                        <a class="lecture-action"
+                           href="{% url 'lectures:edit_lecture' lecture.pk %}">
+                            ✏️ Edit
+                        </a>
+
+                        <a class="lecture-action lecture-action--delete"
+                           href="{% url 'lectures:delete_lecture' lecture.pk %}">
+                            🗑️ Delete
+                        </a>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="lectures-empty">
+
+            <div class="lectures-empty__icon">📚</div>
+
+            <h2>No Lectures Yet</h2>
+
+            <p>
+                You haven't uploaded any lectures yet.
+                Start building your smart study library!
+            </p>
+
+            <a href="{% url 'lectures:create_lecture' %}"
+               class="lectures-upload-btn">
+                ➕ Upload Your First Lecture
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
 
 {% endblock %}

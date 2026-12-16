@@ -5,24 +5,25 @@
 
 {% block content %}
 
-<h1>{{ lecture.title }}</h1>
+<h1>📚 {{ lecture.title }}</h1>
 
-<p>Subject: {{ lecture.subject.name }}</p>
+<p>📁 Subject: {{ lecture.subject.name }}</p>
 
 <p>Description: {{ lecture.description|default:"No description" }}</p>
 
 <p>Status: {{ lecture.get_status_display }}</p>
 
-<p>Created: {{ lecture.created_at }}</p>
+<p>📅 Created: {{ lecture.created_at }}</p>
 
 <hr>
 
-<h2>Original Files</h2>
+<h2>📂 Original Files</h2>
 
+<!-- PDF -->
 <p>
-    PDF:
+    📄 PDF:
 
-    {% if lecture.pdf_file %}
+    {% if pdf_available %}
 
         <a href="{{ lecture.pdf_file.url }}"
            target="_blank"
@@ -32,15 +33,18 @@
 
     {% else %}
 
-        Not uploaded.
+        <span class="file-unavailable">
+            ⚠️ PDF file is not available. Please upload it again.
+        </span>
 
     {% endif %}
 </p>
 
+<!-- Video -->
 <p>
-    Video:
+    🎥 Video:
 
-    {% if lecture.video_file %}
+    {% if video_available %}
 
         <a href="{{ lecture.video_file.url }}"
            target="_blank"
@@ -50,14 +54,16 @@
 
     {% else %}
 
-        Not uploaded.
+        <span class="file-unavailable">
+            ⚠️ Video file is not available. Please upload it again.
+        </span>
 
     {% endif %}
 </p>
 
 <hr>
 
-<h2>AI Processing</h2>
+<h2>🤖 AI Processing</h2>
 
 {% if lecture.processing_job %}
 
@@ -69,7 +75,7 @@
         View Processing Details
     </a>
 
-{% elif lecture.pdf_file or lecture.video_file %}
+{% elif pdf_available or video_available %}
 
     <form method="POST"
           action="{% url 'processing:start_processing' lecture.pk %}">
@@ -77,29 +83,33 @@
         {% csrf_token %}
 
         <button type="submit">
-            Start AI Processing
+            🚀 Start AI Processing
         </button>
 
     </form>
 
 {% else %}
 
-    <p>Please upload at least one file before processing.</p>
+    <p class="file-unavailable">
+        ⚠️ Please upload at least one available file before processing.
+    </p>
 
 {% endif %}
 
 <hr>
 
+<h2>⚙️ Lecture Actions</h2>
+
 <a href="{% url 'lectures:edit_lecture' lecture.pk %}">
-    Edit Lecture
+    ✏️ Edit Lecture
 </a>
 
 <a href="{% url 'lectures:delete_lecture' lecture.pk %}">
-    Delete Lecture
+    🗑️ Delete Lecture
 </a>
 
 <a href="{% url 'lectures:lecture_list' %}">
-    Back to Lectures
+    ← Back to Lectures
 </a>
 
 {% endblock %}

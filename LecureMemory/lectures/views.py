@@ -50,6 +50,8 @@ def create_lecture(request):
     })
 
 
+
+
 @login_required
 def lecture_detail(request, pk):
     lecture = get_object_or_404(
@@ -58,9 +60,22 @@ def lecture_detail(request, pk):
         user=request.user
     )
 
+    pdf_available = (
+        bool(lecture.pdf_file) and
+        lecture.pdf_file.storage.exists(lecture.pdf_file.name)
+    )
+
+    video_available = (
+        bool(lecture.video_file) and
+        lecture.video_file.storage.exists(lecture.video_file.name)
+    )
+
     return render(request, 'lectures/lecture_detail.html', {
-        'lecture': lecture
+        'lecture': lecture,
+        'pdf_available': pdf_available,
+        'video_available': video_available,
     })
+
 
 
 @login_required
