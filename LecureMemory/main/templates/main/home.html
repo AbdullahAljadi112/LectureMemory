@@ -1,4 +1,6 @@
+
 {% extends 'main/base.html' %}
+{% load static %}
 
 {% block title %}
 Home | LectureMemory
@@ -6,13 +8,118 @@ Home | LectureMemory
 
 {% block content %}
 
-<h1>Create a smarter lecture.</h1>
+<div class="lm-home">
 
-<p>
-    Upload your materials.
-    Let AI connect the dots.
-</p>
+    <section class="lm-hero">
 
-<a href="/accounts/">Get Started</a>
+        <!-- Animated MP4 Logo -->
+
+        <div class="lm-logo">
+
+            <video autoplay
+                   muted
+                   loop
+                   playsinline
+                   preload="auto"
+                   aria-hidden="true">
+
+                <source
+                    src="{% static 'main/videos/lecturememory_logo.mp4.mp4' %}"
+                    type="video/mp4">
+
+            </video>
+
+        </div>
+
+        <p class="eyebrow">
+            AI-POWERED LEARNING
+        </p>
+
+        <h1>Lecture<span>Memory</span></h1>
+
+        <p class="lm-tagline">
+            Create a smarter lecture.
+        </p>
+
+        <p class="lm-description">
+            Upload your materials. Let AI connect the dots.
+            Turn lecture recordings and PDFs into
+            enhanced study materials.
+        </p>
+
+        <div class="lm-actions">
+
+            {% if user.is_authenticated %}
+
+                <a class="button button-primary"
+                   href="{% url 'lectures:lecture_list' %}">
+                    Get Started &rarr;
+                </a>
+
+            {% else %}
+
+                <a class="button button-primary"
+                   href="{% url 'accounts:login' %}">
+                    Get Started &rarr;
+                </a>
+
+            {% endif %}
+
+            <a class="button button-secondary"
+               href="#lm-showcase">
+                How it works
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- ANIMATED SHOWCASE -->
+
+    <section class="lm-showcase" id="lm-showcase">
+
+        <p class="eyebrow">
+            FROM LECTURES TO KNOWLEDGE
+        </p>
+
+        <h2>Experience the power of AI</h2>
+
+        <p>Four steps to smarter learning.</p>
+
+        <div class="lm-screen">
+
+            <div class="lm-flow">
+
+                <div class="lm-step">
+                    <strong>01</strong>
+                    <span>Upload PDF &amp; Video</span>
+                </div>
+
+                <div class="lm-step">
+                    <strong>02</strong>
+                    <span>Transcribe</span>
+                </div>
+
+                <div class="lm-step">
+                    <strong>03</strong>
+                    <span>AI Analysis</span>
+                </div>
+
+                <div class="lm-step">
+                    <strong>04</strong>
+                    <span>Enhanced PDF</span>
+                </div>
+
+            </div>
+
+            <div class="lm-progress"
+                 aria-hidden="true">
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
 
 {% endblock %}
