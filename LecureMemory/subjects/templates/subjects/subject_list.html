@@ -56,19 +56,32 @@
 
                 </div>
 
-                <div class="subject-card-content">
+               <!-- Subject Information -->
+<div class="subject-card-content">
 
-                    <h2>{{ subject.name }}</h2>
+    <h2 class="subject-card-title" title="{{ subject.name }}">
+        {{ subject.name }}
+    </h2>
 
-                    <p>
-                        {% if subject.description %}
-                            {{ subject.description|truncatechars:115 }}
-                        {% else %}
-                            No description has been added yet.
-                        {% endif %}
-                    </p>
+    <p class="subject-card-description">
+        {% if subject.description %}
+            {{ subject.description|truncatechars:150 }}
+        {% else %}
+            No description has been added yet.
+        {% endif %}
+    </p>
 
-                </div>
+    <!-- Lecture Count -->
+    {% with lecture_count=subject.lectures.count %}
+        <div class="subject-card-stats">
+            <span class="subject-lecture-count">
+                <span aria-hidden="true">&#9655;</span>
+                {{ lecture_count }} Lecture{{ lecture_count|pluralize }}
+            </span>
+        </div>
+    {% endwith %}
+
+</div>
 
                 <div class="subject-card-footer">
 
