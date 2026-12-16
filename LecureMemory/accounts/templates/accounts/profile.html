@@ -1,52 +1,280 @@
-
 {% extends 'main/base.html' %}
 
-{% block title %}Profile | LectureMemory{% endblock %}
+{% block title %}My Profile | LectureMemory{% endblock %}
 
 {% block content %}
 
-<h1>My Profile</h1>
+<div class="profile-dashboard">
 
-<p>Welcome, {{ user.first_name }}!</p>
+    <div class="profile-heading">
+        <h1>My Profile</h1>
+        <p>Manage your account and track your learning journey.</p>
+    </div>
 
-<hr>
+    <section class="profile-hero">
 
-<h2>Personal Information</h2>
+        <div class="profile-avatar-large" id="profile-avatar-preview">
 
-<p><strong>Username:</strong> {{ user.username }}</p>
+            {% if profile.avatar %}
+                <img src="{{ profile.avatar.url }}" alt="Profile picture">
+            {% else %}
+                <span>{{ user.first_name|default:user.username|first|upper }}</span>
+            {% endif %}
 
-<p><strong>First Name:</strong> {{ user.first_name }}</p>
+        </div>
 
-<p><strong>Last Name:</strong> {{ user.last_name }}</p>
+        <div class="profile-identity">
 
-<p><strong>Email:</strong> {{ user.email }}</p>
+            <span class="profile-member-label">STUDENT ACCOUNT</span>
 
-<p><strong>Joined:</strong> {{ user.date_joined|date:"d M Y" }}</p>
+            <h2>{{ user.get_full_name|default:user.username }}</h2>
 
-<hr>
+            <p>@{{ user.username }}</p>
 
-<h2>My Statistics</h2>
+            <p>Member since {{ user.date_joined|date:"M Y" }}</p>
 
-<p><strong>Total Subjects:</strong> {{ total_subjects }}</p>
+            <div class="profile-photo-actions">
 
-<p><strong>Total Lectures:</strong> {{ total_lectures }}</p>
+                <form method="POST"
+                      enctype="multipart/form-data"
+                      action="{% url 'accounts:upload_avatar' %}">
 
-<p><strong>Completed Lectures:</strong> {{ completed_lectures }}</p>
+                    {% csrf_token %}
 
-<hr>
+                    <input type="file"
+                           name="avatar"
+                           id="avatar-input"
+                           accept="image/jpeg,image/png,image/webp"
+                           hidden>
 
-<h2>Account Settings</h2>
+                    <label for="avatar-input"
+                           class="profile-btn profile-btn-primary">
+                        Change Photo
+                    </label>
 
-<p>
-    <a href="{% url 'accounts:edit_profile' %}">
-        Edit Profile
-    </a>
-</p>
+                    <button type="submit"
+                            id="avatar-save"
+                            class="profile-btn profile-btn-primary"
+                            hidden>
+                        Save Photo
+                    </button>
 
-<p>
-    <a href="{% url 'accounts:change_password' %}">
-        Change Password
-    </a>
-</p>
+                </form>
+
+                {% if profile.avatar %}
+                    <form method="POST"
+                          action="{% url 'accounts:remove_avatar' %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="profile-btn profile-btn-danger">
+                            Remove
+                        </button>
+
+                    </form>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <h2 class="profile-section-title">Learning Overview</h2>
+
+    <section class="profile-stats">
+
+        <div class="profile-stat">
+            <span class="profile-stat-icon">▤</span>
+            <strong>{{ total_subjects }}</strong>
+            <span>Total Subjects</span>
+        </div>
+
+        <div class="profile-stat">
+            <span class="profile-stat-icon">▷</span>
+            <strong>{{ total_lectures }}</strong>
+            <span>Total Lectures</span>
+        </div>
+
+        <div class="profile-stat">
+            <span class="profile-stat-icon">✓</span>
+            <strong>{{ completed_lectures }}</strong>
+            <span>Processed Lectures</span>
+        </div>
+
+        <div class="profile-stat">
+            <span class="profile-stat-icon">✧</span>
+            <strong>{{ completed_quizzes }}</strong>
+            <span>Completed Quizzes</span>
+        </div>
+
+    </section>
+
+    <section class="profile-panel">
+
+        <div class="profile-panel-heading">
+            <div>
+                <h2>Learning Progress</h2>
+                <p>Track your lecture processing progress.</p>
+            </div>
+
+            <strong class="profile-percentage">
+                {{ completion_rate }}%
+            </strong>
+        </div>
+
+        <progress class="profile-progress"
+                  value="{{ completion_rate }}"
+                  max="100">
+        </progress>
+
+        <p>{{ completed_lectures }} of {{ total_lectures }} lectures processed.</p>
+
+    </section>
+
+    <div class="profile-content-grid">
+
+        <section class="profile-panel">
+
+            <h2>Personal Information</h2>
+
+            <div class="profile-info-row">
+                <span>First Name</span>
+                <strong>{{ user.first_name }}</strong>
+            </div>
+
+            <div class="profile-info-row">
+                <span>Last Name</span>
+                <strong>{{ user.last_name }}</strong>
+            </div>
+
+            <div class="profile-info-row">
+                <span>Username</span>
+                <strong>{{ user.username }}</strong>
+            </div>
+
+            <div class="profile-info-row">
+                <span>Email Address</span>
+                <strong>{{ user.email }}</strong>
+            </div>
+
+            <a href="{% url 'accounts:edit_profile' %}"
+               class="profile-btn profile-btn-primary">
+                Edit Profile
+            </a>
+
+        </section>
+
+        <section class="profile-panel">
+
+            <h2>Recent Lectures</h2>
+
+            {% for lecture in recent_lectures %}
+
+                <div class="profile-activity">
+
+                    <span class="profile-stat-icon">▷</span>
+
+                    <div>
+                        <strong>{{ lecture.title }}</strong>
+                        <p>{{ lecture.created_at|date:"d M Y" }}</p>
+                    </div>
+
+                    <span class="profile-status">
+                        {{ lecture.get_status_display }}
+                    </span>
+
+                </div>
+
+            {% empty %}
+
+                <p>No lectures uploaded yet.</p>
+
+            {% endfor %}
+
+            <a href="{% url 'lectures:lecture_list' %}"
+               class="profile-btn">
+                View All Lectures
+            </a>
+
+        </section>
+
+    </div>
+
+    <section class="profile-panel">
+
+        <h2>Account Security</h2>
+
+        <div class="profile-panel-heading">
+
+            <div>
+                <strong>Password</strong>
+                <p>Keep your account safe and secure.</p>
+            </div>
+
+            <a href="{% url 'accounts:change_password' %}"
+               class="profile-btn">
+                Change Password
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script>
+    const avatarInput = document.getElementById('avatar-input');
+    const avatarPreview = document.getElementById('profile-avatar-preview');
+    const avatarSave = document.getElementById('avatar-save');
+
+    let previewUrl = null;
+
+    avatarInput.addEventListener('change', function () {
+
+        const file = this.files[0];
+
+        if (!file) return;
+
+        const allowedTypes = [
+            'image/jpeg',
+            'image/png',
+            'image/webp'
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            alert('Please select a JPG, PNG or WEBP image.');
+            this.value = '';
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            alert('Image size must not exceed 5 MB.');
+            this.value = '';
+            return;
+        }
+
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+        }
+
+        previewUrl = URL.createObjectURL(file);
+
+        const image = document.createElement('img');
+
+        image.src = previewUrl;
+        image.alt = 'Profile picture preview';
+
+        avatarPreview.replaceChildren(image);
+
+        avatarSave.hidden = false;
+
+    });
+</script>
 
 {% endblock %}

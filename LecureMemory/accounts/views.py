@@ -1,4 +1,5 @@
-
+from .models import Profile
+from .forms import AvatarForm
 from django.shortcuts import render, redirect
 from django.contrib.auth import (
     login,
@@ -129,22 +130,47 @@ def logout_view(request):
 
     return redirect('accounts:login')
 
-
 @login_required
 def profile_view(request):
 
     user = request.user
 
+    profile, created = Profile.objects.get_or_create(
+        user=user
+    )
+
+    total_lectures = user.lectures.count()
+
+    completed_lectures = user.lectures.filter(
+        status='completed'
+    ).count()
+
+    completion_rate = (
+        round(completed_lectures / total_lectures * 100)
+        if total_lectures else 0
+    )
+
     context = {
+        'profile': profile,
+        'avatar_form': AvatarForm(),
         'total_subjects': user.subjects.count(),
-        'total_lectures': user.lectures.count(),
-        'completed_lectures': user.lectures.filter(
+        'total_lectures': total_lectures,
+        'completed_lectures': completed_lectures,
+        'total_quizzes': user.quizzes.count(),
+        'completed_quizzes': user.quizzes.filter(
             status='completed'
         ).count(),
+        'completion_rate': completion_rate,
+        'recent_lectures': user.lectures.order_by(
+            '-created_at'
+        )[:4],
     }
 
-    return render(request, 'accounts/profile.html', context)
-
+    return render(
+        request,
+        'accounts/profile.html',
+        context
+    )
 
 @login_required
 def edit_profile_view(request):
@@ -210,3 +236,59 @@ def change_password_view(request):
     return render(request, 'accounts/change_password.html', {
         'form': form
     })
+@login_required
+@require_POST
+def upload_avatar_view(request):
+
+    profile, _ = Profile.objects.get_or_create(
+        user=request.user
+    )
+
+    form = AvatarForm(
+        request.POST,
+        request.FILES
+    )
+
+    if form.is_valid() and request.FILES.get('avatar'):
+
+        old_avatar = profile.avatar.name
+
+        profile.avatar = form.cleaned_data['avatar']
+        profile.save(update_fields=['avatar'])
+
+        if old_avatar and old_avatar != profile.avatar.name:
+            profile.avatar.storage.delete(old_avatar)
+
+        messages.success(
+            request,
+            'Profile picture updated successfully.'
+        )
+
+    else:
+        for errors in form.errors.values():
+            for error in errors:
+                messages.error(request, error)
+
+        if not request.FILES.get('avatar'):
+            messages.error(request, 'Please select an image.')
+
+    return redirect('accounts:profile')
+
+
+@login_required
+@require_POST
+def remove_avatar_view(request):
+
+    profile, _ = Profile.objects.get_or_create(
+        user=request.user
+    )
+
+    if profile.avatar:
+        profile.avatar.delete(save=True)
+
+        messages.success(
+            request,
+            'Profile picture removed successfully.'
+        )
+
+    return redirect('accounts:profile')
