@@ -31,7 +31,9 @@ def subject_create(request):
             subject.user = request.user
             subject.save()
 
-            return redirect('subjects:subject_list')
+        messages.success(request, 'Subject created successfully.')
+
+        return redirect('subjects:subject_list')
     else:
         form = SubjectForm()
 
@@ -51,8 +53,11 @@ def subject_update(request, pk):
         form = SubjectForm(request.POST, instance=subject)
 
         if form.is_valid():
-            form.save()
-            return redirect('subjects:subject_list')
+           form.save()
+
+           messages.success(request, 'Subject updated successfully.')
+
+           return redirect('subjects:subject_list')
     else:
         form = SubjectForm(instance=subject)
 
