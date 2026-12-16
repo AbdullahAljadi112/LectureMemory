@@ -5,66 +5,255 @@
 
 {% block content %}
 
-<h1>Upload New Lecture</h1>
+<div class="upload-page">
 
-<p>Upload a PDF, a lecture recording, or both.</p>
+    <!-- Header -->
+    <div class="upload-header">
+        <div>
+            <span class="upload-eyebrow">LECTURE MANAGEMENT</span>
+            <h1>Upload New Lecture</h1>
+            <p>
+                Upload your lecture materials and let AI transform
+                them into a smarter learning experience.
+            </p>
+        </div>
 
-<p>At least one file is required.</p>
-
-<form method="POST" enctype="multipart/form-data">
-
-    {% csrf_token %}
-
-    {{ form.non_field_errors }}
-
-    <div>
-        <label for="{{ form.subject.id_for_label }}">Subject</label>
-        {{ form.subject }}
-        {{ form.subject.errors }}
+        <div class="upload-header-icon">＋</div>
     </div>
 
-    <div>
-        <label for="{{ form.title.id_for_label }}">Lecture Title</label>
-        {{ form.title }}
-        {{ form.title.errors }}
+
+    <!-- Upload Information -->
+    <div class="upload-info-banner">
+        <span class="upload-info-icon">✦</span>
+        <div>
+            <strong>Ready to enhance your learning?</strong>
+            <p>
+                Upload a PDF document, a lecture recording, or both.
+                At least one file is required.
+            </p>
+        </div>
     </div>
 
-    <div>
-        <label for="{{ form.description.id_for_label }}">Description</label>
-        {{ form.description }}
-        {{ form.description.errors }}
+
+    <!-- Form -->
+    <div class="upload-form-card">
+
+        <div class="upload-form-heading">
+            <h2>Lecture Information</h2>
+            <p>Enter your lecture details below.</p>
+        </div>
+
+        <form method="POST"
+              enctype="multipart/form-data"
+              class="upload-form">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="upload-error-banner">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+
+            <!-- Subject -->
+            <div class="upload-field">
+
+                <label for="{{ form.subject.id_for_label }}">
+                    Subject <span>*</span>
+                </label>
+
+                {{ form.subject }}
+
+                {% if form.subject.errors %}
+                    <div class="upload-field-error">
+                        {{ form.subject.errors }}
+                    </div>
+                {% endif %}
+
+            </div>
+
+
+            <!-- Lecture Title -->
+            <div class="upload-field">
+
+                <label for="{{ form.title.id_for_label }}">
+                    Lecture Title <span>*</span>
+                </label>
+
+                {{ form.title }}
+
+                {% if form.title.errors %}
+                    <div class="upload-field-error">
+                        {{ form.title.errors }}
+                    </div>
+                {% endif %}
+
+            </div>
+
+
+            <!-- Description -->
+            <div class="upload-field">
+
+                <label for="{{ form.description.id_for_label }}">
+                    Description
+                </label>
+
+                {{ form.description }}
+
+                {% if form.description.errors %}
+                    <div class="upload-field-error">
+                        {{ form.description.errors }}
+                    </div>
+                {% endif %}
+
+            </div>
+
+
+            <!-- File Upload Section -->
+            <div class="upload-divider"></div>
+
+            <div class="upload-files-heading">
+                <h2>Lecture Materials</h2>
+                <p>Choose the files you want AI to analyze.</p>
+            </div>
+
+
+            <div class="upload-files-grid">
+
+                <!-- PDF -->
+                <div class="upload-file-card">
+
+                    <div class="upload-file-icon pdf-icon">
+                        PDF
+                    </div>
+
+                    <h3>Lecture PDF</h3>
+
+                    <p>
+                        Upload your lecture slides or study document.
+                    </p>
+
+                    <label for="{{ form.pdf_file.id_for_label }}"
+                           class="upload-file-label">
+                        Choose PDF File
+                    </label>
+
+                    {{ form.pdf_file }}
+
+                    <div class="upload-file-name"
+                         id="pdf-file-name">
+                        No file selected
+                    </div>
+
+                    {% if form.pdf_file.help_text %}
+                        <small>{{ form.pdf_file.help_text }}</small>
+                    {% endif %}
+
+                    {% if form.pdf_file.errors %}
+                        <div class="upload-field-error">
+                            {{ form.pdf_file.errors }}
+                        </div>
+                    {% endif %}
+
+                </div>
+
+
+                <!-- Video -->
+                <div class="upload-file-card">
+
+                    <div class="upload-file-icon video-icon">
+                        MP4
+                    </div>
+
+                    <h3>Lecture Recording</h3>
+
+                    <p>
+                        Upload a video of your instructor explaining the lecture.
+                    </p>
+
+                    <label for="{{ form.video_file.id_for_label }}"
+                           class="upload-file-label">
+                        Choose Video File
+                    </label>
+
+                    {{ form.video_file }}
+
+                    <div class="upload-file-name"
+                         id="video-file-name">
+                        No file selected
+                    </div>
+
+                    {% if form.video_file.help_text %}
+                        <small>{{ form.video_file.help_text }}</small>
+                    {% endif %}
+
+                    {% if form.video_file.errors %}
+                        <div class="upload-field-error">
+                            {{ form.video_file.errors }}
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- Actions -->
+            <div class="upload-actions">
+
+                <a href="{% url 'lectures:lecture_list' %}"
+                   class="upload-cancel-btn">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="upload-submit-btn">
+                    <span>＋</span>
+                    Upload Lecture
+                </button>
+
+            </div>
+
+        </form>
+
     </div>
 
-    <div>
-        <label for="{{ form.pdf_file.id_for_label }}">
-            PDF File
-        </label>
+</div>
 
-        {{ form.pdf_file }}
 
-        <small>{{ form.pdf_file.help_text }}</small>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
 
-        {{ form.pdf_file.errors }}
-    </div>
+    const fileInputs = [
+        {
+            input: '{{ form.pdf_file.id_for_label }}',
+            output: 'pdf-file-name'
+        },
+        {
+            input: '{{ form.video_file.id_for_label }}',
+            output: 'video-file-name'
+        }
+    ];
 
-    <div>
-        <label for="{{ form.video_file.id_for_label }}">
-            Video File
-        </label>
+    fileInputs.forEach(function (item) {
 
-        {{ form.video_file }}
+        const input = document.getElementById(item.input);
+        const output = document.getElementById(item.output);
 
-        <small>{{ form.video_file.help_text }}</small>
+        if (!input || !output) return;
 
-        {{ form.video_file.errors }}
-    </div>
+        input.addEventListener('change', function () {
 
-    <button type="submit">Upload Lecture</button>
+            output.textContent = this.files.length
+                ? this.files[0].name
+                : 'No file selected';
 
-</form>
+        });
 
-<a href="{% url 'lectures:lecture_list' %}">
-    Back to Lectures
-</a>
+    });
+
+});
+</script>
 
 {% endblock %}
