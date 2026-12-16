@@ -72,4 +72,17 @@ urlpatterns = [
         ),
         name="password_reset_complete",
     ),
+    path(
+    "profile/avatar/upload/",
+    views.upload_avatar_view,
+    name="upload_avatar",
+    ),
+
+    path(
+        "profile/avatar/remove/",
+        views.remove_avatar_view,
+        name="remove_avatar",
+    ),
+
+
 ]

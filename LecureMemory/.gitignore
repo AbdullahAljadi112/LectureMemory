@@ -227,3 +227,4 @@ __marimo__/
 *.mp3
 *.sqlite3
 *.sqlite3.backup
+/media/avatars/

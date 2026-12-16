@@ -160,8 +160,22 @@
                                placeholder="Search lectures...">
                     </form>
 
-                    <a href="{% url 'accounts:profile' %}" class="avatar">
-                        {{ user.first_name|default:user.username|first|upper }}
+                    <a href="{% url 'accounts:profile' %}"
+                        class="avatar"
+                        title="My Profile"
+                        aria-label="My Profile">
+
+                        {% if user.profile.avatar %}
+
+                            <img src="{{ user.profile.avatar.url }}"
+                                alt="Profile picture">
+
+                        {% else %}
+
+                            {{ user.first_name|default:user.username|first|upper }}
+
+                        {% endif %}
+
                     </a>
 
                 {% else %}

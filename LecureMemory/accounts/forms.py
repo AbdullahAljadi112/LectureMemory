@@ -1,4 +1,4 @@
-
+from .models import Profile
 from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth.forms import PasswordChangeForm
@@ -127,3 +127,31 @@ class EditProfileForm(forms.ModelForm):
 
 class ChangePasswordForm(PasswordChangeForm):
     pass
+class AvatarForm(forms.ModelForm):
+
+    class Meta:
+        model = Profile
+        fields = ['avatar']
+
+        widgets = {
+            'avatar': forms.FileInput(attrs={
+                'accept': 'image/jpeg,image/png,image/webp',
+                'id': 'avatar-input'
+            })
+        }
+
+    def clean_avatar(self):
+        avatar = self.cleaned_data.get('avatar')
+
+        if avatar:
+            if avatar.size > 5 * 1024 * 1024:
+                raise forms.ValidationError(
+                    'Image size must not exceed 5 MB.'
+                )
+
+            if avatar.image.format not in ['JPEG', 'PNG', 'WEBP']:
+                raise forms.ValidationError(
+                    'Only JPG, PNG and WEBP images are allowed.'
+                )
+
+        return avatar
