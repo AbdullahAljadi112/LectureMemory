@@ -20,7 +20,11 @@
     <aside class="app-sidebar">
 
         <a href="{% url 'main:home' %}" class="brand">
-            <span class="brand-mark">L</span>
+            <span class="brand-mark">
+    <video autoplay muted loop playsinline>
+        <source src="{% static 'main/videos/lecturememory_logo.mp4.mp4' %}" type="video/mp4">
+    </video>
+</span>
             <span class="brand-copy">
                 <strong>Lecture<span>Memory</span></strong>
                 <small>INTELLIGENT LEARNING</small>
