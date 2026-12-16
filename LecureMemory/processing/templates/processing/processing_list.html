@@ -1,92 +1,227 @@
 
 {% extends 'main/base.html' %}
 
-{% block title %}Processing | LectureMemory{% endblock %}
+{% block title %}AI Processing | LectureMemory{% endblock %}
 
 {% block content %}
 
-<h1>Lecture Processing</h1>
+<div class="processing-page">
 
-<p>Monitor your lecture processing jobs.</p>
+    <!-- Header -->
+    <div class="processing-header">
 
-<hr>
+        <div>
+            <h1>✧ Lecture Processing</h1>
+            <p>Monitor and manage your AI lecture processing jobs.</p>
+        </div>
 
-{% for job in jobs %}
-
-    <div>
-        <h2>{{ job.lecture.title }}</h2>
-
-        <p>Subject: {{ job.lecture.subject }}</p>
-
-        <p>Status: {{ job.get_status_display }}</p>
-
-        <p>Progress: {{ job.progress }}%</p>
-
-        <progress value="{{ job.progress }}" max="100"></progress>
-
-        <p>
-            <a href="{% url 'processing:processing_detail' job.pk %}">
-                View Details
-            </a>
-        </p>
-
-        {% if job.status == 'completed' and job.enhanced_pdf %}
-
-            <p>
-                <a href="{{ job.enhanced_pdf.url }}" download>
-                    Download Enhanced PDF
-                </a>
-            </p>
-
-        {% endif %}
-
-        {% if job.status == 'failed' or job.status == 'pending' %}
-
-            <form method="post"
-                  action="{% url 'processing:start_processing' job.lecture.pk %}">
-
-                {% csrf_token %}
-
-                <button type="submit">
-                    {% if job.status == 'failed' %}
-                        Retry Processing
-                    {% else %}
-                        Start Processing
-                    {% endif %}
-                </button>
-
-            </form>
-
-        {% endif %}
-
-        {% if job.status == 'completed' or job.status == 'failed' or job.status == 'pending' %}
-
-            <form method="post"
-                  action="{% url 'processing:processing_delete' job.pk %}"
-                  onsubmit="return confirm('Delete this processing job? Your original lecture files will be kept.');">
-
-                {% csrf_token %}
-
-                <button type="submit">
-                    Delete
-                </button>
-
-            </form>
-
-        {% endif %}
+        <a href="{% url 'lectures:lecture_list' %}"
+           class="processing-back-btn">
+            ← My Lectures
+        </a>
 
     </div>
 
-    <hr>
 
-{% empty %}
+    <!-- Processing Cards -->
+    {% if jobs %}
 
-    <p>No processing jobs yet.</p>
+        <div class="processing-grid">
 
-{% endfor %}
+            {% for job in jobs %}
 
-<a href="{% url 'lectures:lecture_list' %}">
-    Back to Lectures
-</a>
+                <div class="processing-card">
+
+                    <!-- Card Header -->
+                    <div class="processing-card-header">
+
+                        <div class="processing-card-icon">
+                            ✧
+                        </div>
+
+                        {% if job.status == 'completed' %}
+
+                            <span class="processing-status status-completed">
+                                ✓ Completed
+                            </span>
+
+                        {% elif job.status == 'processing' %}
+
+                            <span class="processing-status status-processing">
+                                ⏳ Processing
+                            </span>
+
+                        {% elif job.status == 'failed' %}
+
+                            <span class="processing-status status-failed">
+                                ✕ Failed
+                            </span>
+
+                        {% else %}
+
+                            <span class="processing-status status-pending">
+                                ◷ Pending
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Lecture Information -->
+                    <div class="processing-card-info">
+
+                        <h2>{{ job.lecture.title }}</h2>
+
+                        <p>
+                            <span>📚</span>
+                            {{ job.lecture.subject }}
+                        </p>
+
+                    </div>
+
+
+                    <!-- Progress -->
+                    <div class="processing-progress-section">
+
+                        <div class="processing-progress-label">
+
+                            <span>Processing Progress</span>
+
+                            <strong>{{ job.progress }}%</strong>
+
+                        </div>
+
+                        <div class="processing-progress-track">
+
+                            <progress
+                                class="processing-progress-native
+                                {% if job.status == 'completed' %}progress-completed
+                                {% elif job.status == 'failed' %}progress-failed
+                                {% elif job.status == 'processing' %}progress-running
+                                {% endif %}"
+                                value="{{ job.progress }}"
+                                max="100">
+
+                                {{ job.progress }}%
+
+                            </progress>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Main Actions -->
+                    <div class="processing-card-actions">
+
+                        <a href="{% url 'processing:processing_detail' job.pk %}"
+                           class="processing-details-btn">
+
+                            👁 View Details
+
+                        </a>
+
+
+                        {% if job.status == 'completed' and job.enhanced_pdf %}
+
+                            <a href="{{ job.enhanced_pdf.url }}"
+                               download
+                               class="processing-download-btn">
+
+                                ↓ Download Enhanced PDF
+
+                            </a>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Start / Retry Processing -->
+                    {% if job.status == 'failed' or job.status == 'pending' %}
+
+                        <form method="post"
+                              action="{% url 'processing:start_processing' job.lecture.pk %}"
+                              class="processing-action-form">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="processing-retry-btn">
+
+                                {% if job.status == 'failed' %}
+
+                                    ↻ Retry Processing
+
+                                {% else %}
+
+                                    ▶ Start Processing
+
+                                {% endif %}
+
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+
+                    <!-- Delete Processing Job -->
+                    {% if job.status == 'completed' or job.status == 'failed' or job.status == 'pending' %}
+
+                        <form method="post"
+                              action="{% url 'processing:processing_delete' job.pk %}"
+                              class="processing-delete-form"
+                              onsubmit="return confirm('Delete this processing job? Your original lecture files will be kept.');">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="processing-delete-btn">
+
+                                🗑 Delete Job
+
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+
+    {% else %}
+
+        <!-- Empty State -->
+        <div class="processing-empty">
+
+            <div class="processing-empty-icon">
+                ✧
+            </div>
+
+            <h2>No Processing Jobs Yet</h2>
+
+            <p>
+                You haven't started processing any lectures.
+                Upload a lecture and let AI enhance your learning!
+            </p>
+
+            <a href="{% url 'lectures:lecture_list' %}"
+               class="processing-details-btn">
+
+                View My Lectures
+
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
 
 {% endblock %}
