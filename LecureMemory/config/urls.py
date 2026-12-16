@@ -26,6 +26,7 @@ urlpatterns = [
     path('lectures/', include('lectures.urls')),
     path('subjects/', include('subjects.urls')),
     path('processing/', include('processing.urls')),
+    path('quizzes/', include('quizzes.urls')),
     
 ]
 if settings.DEBUG:

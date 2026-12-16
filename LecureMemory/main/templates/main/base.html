@@ -49,23 +49,29 @@
                     My Subjects
                 </a>
 
-                <a class="sidebar-link{% if request.resolver_match.app_name == 'lectures' %} is-active{% endif %}"
-                   href="{% url 'lectures:lecture_list' %}">
+    
+                <a class="sidebar-link{% if request.resolver_match.app_name == 'lectures' and request.resolver_match.url_name != 'create_lecture' %} is-active{% endif %}"
+                href="{% url 'lectures:lecture_list' %}">
                     <span class="nav-icon">▷</span>
                     My Lectures
                 </a>
 
-                <a class="sidebar-link"
-                   href="{% url 'lectures:create_lecture' %}">
+                <a class="sidebar-link{% if request.resolver_match.url_name == 'create_lecture' %} is-active{% endif %}"
+                href="{% url 'lectures:create_lecture' %}">
                     <span class="nav-icon">＋</span>
                     Upload Lecture
                 </a>
-
                 <a class="sidebar-link{% if request.resolver_match.app_name == 'processing' %} is-active{% endif %}"
                    href="{% url 'processing:processing_list' %}">
                     <span class="nav-icon">✧</span>
                     AI Processing
                 </a>
+                <a class="sidebar-link{% if request.resolver_match.app_name == 'quizzes' %} is-active{% endif %}"
+                    href="{% url 'quizzes:quiz_list' %}">
+                        <span class="nav-icon">▤</span>
+                        My AI Quizzes
+                    </a>
+                 
 
             {% endif %}
 

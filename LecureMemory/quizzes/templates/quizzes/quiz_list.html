@@ -1,0 +1,181 @@
+
+{% extends 'main/base.html' %}
+
+{% block title %}My AI Quizzes | LectureMemory{% endblock %}
+
+{% block content %}
+
+<div class="lectures-page quiz-list-page">
+
+    <!-- Header -->
+
+    <div class="lectures-header">
+
+        <div>
+            <h1>🧠 My AI Quizzes</h1>
+            <p>Test your knowledge with AI-generated lecture quizzes.</p>
+        </div>
+
+        <a href="{% url 'quizzes:quiz_create' %}"
+           class="upload-btn">
+            ➕ Create New Quiz
+        </a>
+
+    </div>
+
+
+    <!-- Quiz Cards -->
+
+    {% if quizzes %}
+
+        <div class="lectures-grid">
+
+            {% for quiz in quizzes %}
+
+                <div class="lecture-card quiz-card">
+
+                    <div class="lecture-icon">
+                        🧠
+                    </div>
+
+                    <h2>{{ quiz.title }}</h2>
+
+                    <p class="lecture-meta">
+                        📚 {{ quiz.lecture.title }}
+                    </p>
+
+                    <p class="lecture-meta">
+                        🔢 {{ quiz.question_count }} Questions
+                    </p>
+
+                    <p class="lecture-meta">
+                        📅 {{ quiz.created_at|date:"M d, Y" }}
+                    </p>
+
+
+                    <!-- Status -->
+
+                    <div class="quiz-status-wrapper">
+
+                        {% if quiz.status == 'ready' %}
+
+                            <span class="quiz-status quiz-status-ready">
+                                🟣 Ready
+                            </span>
+
+                        {% elif quiz.status == 'completed' %}
+
+                            <span class="quiz-status quiz-status-completed">
+                                ✅ Completed
+                            </span>
+
+                        {% elif quiz.status == 'failed' %}
+
+                            <span class="quiz-status quiz-status-failed">
+                                ❌ Failed
+                            </span>
+
+                        {% elif quiz.status == 'generating' or quiz.status == 'in_progress' %}
+
+                            <span class="quiz-status quiz-status-processing">
+                                ⏳
+                                {% if quiz.status == 'generating' %}
+                                    Generating
+                                {% else %}
+                                    In Progress
+                                {% endif %}
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Score -->
+
+                    {% if quiz.status == 'completed' %}
+
+                        <div class="quiz-score-preview">
+                            🏆 Score:
+                            <strong>{{ quiz.score }} / {{ quiz.question_count }}</strong>
+
+                            <span>
+                                ({{ quiz.percentage }}%)
+                            </span>
+                        </div>
+
+                    {% endif %}
+
+
+                    <!-- Error -->
+
+                    {% if quiz.status == 'failed' %}
+
+                        <div class="quiz-error">
+                            ⚠️ {{ quiz.error_message|default:"Quiz generation failed." }}
+                        </div>
+
+                    {% endif %}
+
+
+                    <!-- Actions -->
+
+                    <div class="lecture-actions">
+
+                        {% if quiz.status == 'ready' or quiz.status == 'completed' %}
+
+                            <a href="{% url 'quizzes:quiz_detail' quiz.pk %}">
+                                👁️ View Quiz
+                            </a>
+
+                        {% elif quiz.status == 'generating' or quiz.status == 'in_progress' %}
+
+                            <span class="quiz-waiting">
+                                ⏳ Please wait...
+                            </span>
+
+                        {% elif quiz.status == 'failed' %}
+
+                            <a href="{% url 'quizzes:quiz_create' %}">
+                                🔄 Try Again
+                            </a>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <!-- Empty State -->
+
+        <div class="empty-state">
+
+            <div class="empty-icon">
+                🧠
+            </div>
+
+            <h2>No Quizzes Yet</h2>
+
+            <p>
+                You haven't created any AI quizzes yet.
+                Generate your first quiz and test your knowledge!
+            </p>
+
+            <a href="{% url 'quizzes:quiz_create' %}"
+               class="upload-btn">
+                ➕ Create Your First Quiz
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

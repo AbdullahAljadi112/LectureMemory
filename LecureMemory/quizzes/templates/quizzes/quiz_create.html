@@ -1,0 +1,50 @@
+
+{% extends 'main/base.html' %}
+
+{% block title %}Create AI Quiz | LectureMemory{% endblock %}
+
+{% block content %}
+
+<div class="quiz-page">
+
+    <h1>🧠 AI Quiz</h1>
+
+    <p>Generate a quiz from your lecture using AI.</p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <div>
+            <label for="{{ form.lecture.id_for_label }}">
+                📚 Choose Lecture
+            </label>
+
+            {{ form.lecture }}
+
+            {{ form.lecture.errors }}
+        </div>
+
+        <div>
+            <label for="{{ form.question_count.id_for_label }}">
+                🔢 Number of Questions
+            </label>
+
+            {{ form.question_count }}
+
+            {{ form.question_count.errors }}
+        </div>
+
+        <button type="submit">
+            ✨ Generate AI Quiz
+        </button>
+
+    </form>
+
+    <a href="{% url 'quizzes:quiz_list' %}">
+        Back to My Quizzes
+    </a>
+
+</div>
+
+{% endblock %}
