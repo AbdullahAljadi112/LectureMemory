@@ -1,4 +1,3 @@
-
 {% extends 'main/base.html' %}
 
 {% block title %}AI Processing | LectureMemory{% endblock %}
@@ -8,6 +7,7 @@
 <div class="processing-page">
 
     <!-- Header -->
+
     <div class="processing-header">
 
         <div>
@@ -24,6 +24,7 @@
 
 
     <!-- Processing Cards -->
+
     {% if jobs %}
 
         <div class="processing-grid">
@@ -32,7 +33,6 @@
 
                 <div class="processing-card">
 
-                    <!-- Card Header -->
                     <div class="processing-card-header">
 
                         <div class="processing-card-icon">
@@ -45,22 +45,22 @@
                                 ✓ Completed
                             </span>
 
-                        {% elif job.status == 'processing' %}
-
-                            <span class="processing-status status-processing">
-                                ⏳ Processing
-                            </span>
-
                         {% elif job.status == 'failed' %}
 
                             <span class="processing-status status-failed">
                                 ✕ Failed
                             </span>
 
-                        {% else %}
+                        {% elif job.status == 'pending' %}
 
                             <span class="processing-status status-pending">
                                 ◷ Pending
+                            </span>
+
+                        {% else %}
+
+                            <span class="processing-status status-processing">
+                                ⏳ Processing
                             </span>
 
                         {% endif %}
@@ -69,6 +69,7 @@
 
 
                     <!-- Lecture Information -->
+
                     <div class="processing-card-info">
 
                         <h2>{{ job.lecture.title }}</h2>
@@ -82,6 +83,7 @@
 
 
                     <!-- Progress -->
+
                     <div class="processing-progress-section">
 
                         <div class="processing-progress-label">
@@ -98,7 +100,7 @@
                                 class="processing-progress-native
                                 {% if job.status == 'completed' %}progress-completed
                                 {% elif job.status == 'failed' %}progress-failed
-                                {% elif job.status == 'processing' %}progress-running
+                                {% elif job.status != 'pending' %}progress-running
                                 {% endif %}"
                                 value="{{ job.progress }}"
                                 max="100">
@@ -113,6 +115,7 @@
 
 
                     <!-- Main Actions -->
+
                     <div class="processing-card-actions">
 
                         <a href="{% url 'processing:processing_detail' job.pk %}"
@@ -122,11 +125,9 @@
 
                         </a>
 
-
                         {% if job.status == 'completed' and job.enhanced_pdf %}
 
-                            <a href="{{ job.enhanced_pdf.url }}"
-                               download
+                            <a href="{% url 'processing:download_enhanced_pdf' job.pk %}"
                                class="processing-download-btn">
 
                                 ↓ Download Enhanced PDF
@@ -139,6 +140,7 @@
 
 
                     <!-- Start / Retry Processing -->
+
                     {% if job.status == 'failed' or job.status == 'pending' %}
 
                         <form method="post"
@@ -168,6 +170,7 @@
 
 
                     <!-- Delete Processing Job -->
+
                     {% if job.status == 'completed' or job.status == 'failed' or job.status == 'pending' %}
 
                         <form method="post"
@@ -194,10 +197,10 @@
 
         </div>
 
-
     {% else %}
 
         <!-- Empty State -->
+
         <div class="processing-empty">
 
             <div class="processing-empty-icon">

@@ -4,6 +4,7 @@ from . import views
 app_name = 'processing'
 
 urlpatterns = [
+
     path(
         '',
         views.processing_list,
@@ -33,4 +34,11 @@ urlpatterns = [
         views.processing_delete,
         name='processing_delete'
     ),
+
+    path(
+        '<int:pk>/download/',
+        views.download_enhanced_pdf,
+        name='download_enhanced_pdf'
+    ),
+
 ]

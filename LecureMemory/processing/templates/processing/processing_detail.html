@@ -1,4 +1,3 @@
-
 {% extends 'main/base.html' %}
 
 {% block title %}Processing Details | LectureMemory{% endblock %}
@@ -8,6 +7,7 @@
 <div class="processing-detail-page">
 
     <!-- Page Header -->
+
     <div class="detail-page-header">
 
         <div>
@@ -17,13 +17,16 @@
 
         <a href="{% url 'processing:processing_list' %}"
            class="detail-back-btn">
+
             &larr; Back to Processing
+
         </a>
 
     </div>
 
 
     <!-- Lecture Overview -->
+
     <section class="detail-overview-card">
 
         <div class="detail-overview-top">
@@ -31,9 +34,13 @@
             <div class="detail-lecture-icon">AI</div>
 
             <div class="detail-lecture-info">
+
                 <span class="detail-eyebrow">LECTURE</span>
+
                 <h2>{{ job.lecture.title }}</h2>
+
                 <p>Subject: {{ job.lecture.subject }}</p>
+
             </div>
 
             <div class="detail-status-area">
@@ -72,12 +79,15 @@
         <div class="detail-progress-area">
 
             <div class="detail-progress-heading">
+
                 <span>Overall Progress</span>
 
                 <strong id="processing-progress">
                     {{ job.progress }}
                 </strong>
+
                 <strong>%</strong>
+
             </div>
 
             <progress
@@ -86,7 +96,9 @@
                 value="{{ job.progress }}"
                 max="100"
                 aria-label="Processing progress">
+
                 {{ job.progress }}%
+
             </progress>
 
             <p id="processing-message"
@@ -95,13 +107,21 @@
                aria-live="polite">
 
                 {% if job.status == 'completed' %}
+
                     Your enhanced lecture is ready!
+
                 {% elif job.status == 'failed' %}
+
                     Processing failed. Please check the error below.
+
                 {% elif job.status == 'pending' %}
+
                     Your lecture is waiting to be processed.
+
                 {% else %}
+
                     AI is processing your lecture in the background.
+
                 {% endif %}
 
             </p>
@@ -112,39 +132,57 @@
 
 
     <!-- Navigation Between Jobs -->
+
     <div class="detail-navigation">
 
         {% if previous_job %}
+
             <a href="{% url 'processing:processing_detail' previous_job.pk %}">
+
                 &larr; Previous Job
+
             </a>
+
         {% endif %}
 
         {% if next_job %}
+
             <a href="{% url 'processing:processing_detail' next_job.pk %}">
+
                 Next Job &rarr;
+
             </a>
+
         {% endif %}
 
     </div>
 
 
     <!-- Success Message -->
+
     {% if job.status == 'completed' %}
 
         <div class="detail-result-message result-success">
+
             <span class="result-message-icon">✓</span>
 
             <div>
+
                 <h3>Processing Completed Successfully!</h3>
-                <p>Your enhanced lecture has been generated and is ready.</p>
+
+                <p>
+                    Your enhanced lecture has been generated and is ready.
+                </p>
+
             </div>
+
         </div>
 
     {% endif %}
 
 
     <!-- Error Message -->
+
     {% if job.status == 'failed' %}
 
         <div class="detail-result-message result-error">
@@ -152,10 +190,13 @@
             <span class="result-message-icon">!</span>
 
             <div>
+
                 <h3>Processing Failed</h3>
+
                 <p>
                     {{ job.error_message|default:"An unexpected error occurred." }}
                 </p>
+
             </div>
 
         </div>
@@ -164,19 +205,25 @@
 
 
     <!-- Processing Stages -->
+
     <section class="detail-section">
 
         <div class="detail-section-heading">
-            <div>
-                <h2>Processing Stages</h2>
-                <p>Follow the progress of each AI processing step.</p>
-            </div>
-        </div>
 
+            <div>
+
+                <h2>Processing Stages</h2>
+
+                <p>Follow the progress of each AI processing step.</p>
+
+            </div>
+
+        </div>
 
         <div class="detail-stages-grid">
 
             <!-- PDF Extraction -->
+
             <div class="detail-stage-card"
                  id="stage-extracting"
                  data-skipped="{% if not job.lecture.pdf_file %}true{% else %}false{% endif %}">
@@ -184,15 +231,20 @@
                 <div class="detail-stage-icon">PDF</div>
 
                 <div class="detail-stage-info">
+
                     <h3>PDF Extraction</h3>
+
                     <p>Extracting text from the original lecture PDF.</p>
+
                     <span class="stage-state">Waiting</span>
+
                 </div>
 
             </div>
 
 
             <!-- Video Transcription -->
+
             <div class="detail-stage-card"
                  id="stage-transcribing"
                  data-skipped="{% if not job.lecture.video_file %}true{% else %}false{% endif %}">
@@ -200,39 +252,53 @@
                 <div class="detail-stage-icon">VIDEO</div>
 
                 <div class="detail-stage-info">
+
                     <h3>Video Transcription</h3>
+
                     <p>Converting the instructor's speech into text.</p>
+
                     <span class="stage-state">Waiting</span>
+
                 </div>
 
             </div>
 
 
             <!-- AI Analysis -->
+
             <div class="detail-stage-card"
                  id="stage-analyzing">
 
                 <div class="detail-stage-icon">AI</div>
 
                 <div class="detail-stage-info">
+
                     <h3>AI Content Analysis</h3>
+
                     <p>Analyzing the lecture and identifying important insights.</p>
+
                     <span class="stage-state">Waiting</span>
+
                 </div>
 
             </div>
 
 
             <!-- PDF Generation -->
+
             <div class="detail-stage-card"
                  id="stage-generating">
 
                 <div class="detail-stage-icon">PDF</div>
 
                 <div class="detail-stage-info">
+
                     <h3>Enhanced PDF Generation</h3>
+
                     <p>Creating your enhanced study document.</p>
+
                     <span class="stage-state">Waiting</span>
+
                 </div>
 
             </div>
@@ -243,28 +309,39 @@
 
 
     <!-- Source Materials -->
+
     <section class="detail-section">
 
         <div class="detail-section-heading">
-            <div>
-                <h2>Source Materials</h2>
-                <p>Review the content extracted from your lecture files.</p>
-            </div>
-        </div>
 
+            <div>
+
+                <h2>Source Materials</h2>
+
+                <p>Review the content extracted from your lecture files.</p>
+
+            </div>
+
+        </div>
 
         <div class="detail-materials-grid">
 
             <!-- Extracted PDF Text -->
+
             <div class="detail-content-card">
 
                 <div class="detail-content-heading">
+
                     <span class="detail-content-icon">PDF</span>
 
                     <div>
+
                         <h3>Extracted PDF Text</h3>
+
                         <p>Original lecture document</p>
+
                     </div>
+
                 </div>
 
                 {% if job.extracted_text %}
@@ -274,7 +351,9 @@
                         <summary>Show Extracted Text</summary>
 
                         <div class="detail-text-content" dir="auto">
+
                             {{ job.extracted_text }}
+
                         </div>
 
                     </details>
@@ -282,13 +361,17 @@
                 {% elif not job.lecture.pdf_file %}
 
                     <p class="detail-unavailable">
+
                         No PDF file was uploaded.
+
                     </p>
 
                 {% else %}
 
                     <p class="detail-unavailable">
+
                         PDF text is not available yet.
+
                     </p>
 
                 {% endif %}
@@ -297,15 +380,21 @@
 
 
             <!-- Video Transcript -->
+
             <div class="detail-content-card">
 
                 <div class="detail-content-heading">
+
                     <span class="detail-content-icon">VIDEO</span>
 
                     <div>
+
                         <h3>Video Transcript</h3>
+
                         <p>Instructor's recorded explanation</p>
+
                     </div>
+
                 </div>
 
                 {% if job.transcript %}
@@ -315,7 +404,9 @@
                         <summary>Show Video Transcript</summary>
 
                         <div class="detail-text-content" dir="auto">
+
                             {{ job.transcript }}
+
                         </div>
 
                     </details>
@@ -323,13 +414,17 @@
                 {% elif not job.lecture.video_file %}
 
                     <p class="detail-unavailable">
+
                         No video file was uploaded.
+
                     </p>
 
                 {% else %}
 
                     <p class="detail-unavailable">
+
                         Video transcript is not available yet.
+
                     </p>
 
                 {% endif %}
@@ -342,13 +437,19 @@
 
 
     <!-- AI Analysis -->
+
     <section class="detail-section">
 
         <div class="detail-section-heading">
+
             <div>
+
                 <h2>AI Analysis Results</h2>
+
                 <p>Insights and explanations generated by AI.</p>
+
             </div>
+
         </div>
 
         <div class="detail-analysis-card">
@@ -356,12 +457,15 @@
             {% if job.analysis_result.content %}
 
                 <div class="detail-analysis-content" dir="auto">
+
                     {{ job.analysis_result.content }}
+
                 </div>
 
             {% else %}
 
                 <div class="detail-analysis-empty">
+
                     <div class="analysis-empty-icon">AI</div>
 
                     <h3>Analysis Not Available Yet</h3>
@@ -369,6 +473,7 @@
                     <p>
                         AI analysis will appear here once processing is completed.
                     </p>
+
                 </div>
 
             {% endif %}
@@ -379,13 +484,19 @@
 
 
     <!-- Enhanced PDF -->
+
     <section class="detail-section">
 
         <div class="detail-section-heading">
+
             <div>
+
                 <h2>Enhanced Lecture PDF</h2>
+
                 <p>Your final AI-enhanced study document.</p>
+
             </div>
+
         </div>
 
         <div class="detail-download-card">
@@ -393,31 +504,42 @@
             {% if job.status == 'completed' and job.enhanced_pdf %}
 
                 <div class="detail-download-info">
+
                     <div class="detail-download-icon">PDF</div>
 
                     <div>
+
                         <h3>Your Enhanced Lecture is Ready!</h3>
+
                         <p>Download your completed study document.</p>
+
                     </div>
+
                 </div>
 
-                <a href="{{ job.enhanced_pdf.url }}"
-                   download
+                <a href="{% url 'processing:download_enhanced_pdf' job.pk %}"
                    class="detail-download-btn">
+
                     Download Enhanced PDF
+
                 </a>
 
             {% else %}
 
                 <div class="detail-download-info">
+
                     <div class="detail-download-icon">PDF</div>
 
                     <div>
+
                         <h3>PDF Not Ready Yet</h3>
+
                         <p>
                             Your enhanced document will be available after processing.
                         </p>
+
                     </div>
+
                 </div>
 
             {% endif %}
@@ -428,13 +550,15 @@
 
 
     <!-- Actions -->
+
     <section class="detail-bottom-actions">
 
         <a href="{% url 'lectures:lecture_detail' job.lecture.pk %}"
            class="detail-secondary-btn">
-            Back to Lecture
-        </a>
 
+            Back to Lecture
+
+        </a>
 
         {% if job.status == 'pending' or job.status == 'failed' %}
 
@@ -443,14 +567,16 @@
 
                 {% csrf_token %}
 
-                <button type="submit" class="detail-primary-btn">
+                <button type="submit"
+                        class="detail-primary-btn">
+
                     Start / Retry AI Processing
+
                 </button>
 
             </form>
 
         {% endif %}
-
 
         {% if job.status == 'completed' or job.status == 'failed' or job.status == 'pending' %}
 
@@ -460,8 +586,11 @@
 
                 {% csrf_token %}
 
-                <button type="submit" class="detail-danger-btn">
+                <button type="submit"
+                        class="detail-danger-btn">
+
                     Delete Processing Job
+
                 </button>
 
             </form>
@@ -476,9 +605,11 @@
 <!-- Live Processing Updates -->
 
 <script>
+
 document.addEventListener('DOMContentLoaded', function () {
 
     const initialStatus = "{{ job.status|escapejs }}";
+
     const initialProgress = Number("{{ job.progress }}");
 
     const activeStatuses = [
@@ -514,6 +645,8 @@ document.addEventListener('DOMContentLoaded', function () {
     };
 
 
+    // Update processing stages
+
     function updateStages(status, progress) {
 
         let currentIndex = activeStatuses.indexOf(status);
@@ -521,13 +654,21 @@ document.addEventListener('DOMContentLoaded', function () {
         if (status === 'failed') {
 
             if (progress >= 75) {
+
                 currentIndex = 3;
+
             } else if (progress >= 50) {
+
                 currentIndex = 2;
+
             } else if (progress >= 25) {
+
                 currentIndex = 1;
+
             } else {
+
                 currentIndex = 0;
+
             }
 
         }
@@ -561,6 +702,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 element.classList.add('skipped');
 
                 icon.textContent = '—';
+
                 state.textContent = 'Skipped - No file uploaded';
 
             } else if (
@@ -571,6 +713,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 element.classList.add('completed');
 
                 icon.textContent = '✓';
+
                 state.textContent = 'Completed';
 
             } else if (
@@ -581,6 +724,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 element.classList.add('failed');
 
                 icon.textContent = '!';
+
                 state.textContent = 'Failed';
 
             } else if (
@@ -591,11 +735,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 element.classList.add('active');
 
                 icon.textContent = '...';
+
                 state.textContent = 'In Progress';
 
             } else {
 
                 icon.textContent = '○';
+
                 state.textContent = 'Waiting';
 
             }
@@ -605,46 +751,68 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 
+    // Fetch current progress
+
     async function updateProcessingStatus() {
 
         try {
 
             const response = await fetch(statusUrl, {
+
                 method: 'GET',
+
                 cache: 'no-store',
+
                 headers: {
                     'Accept': 'application/json'
                 }
+
             });
 
             if (!response.ok || response.redirected) {
-                throw new Error('Could not fetch processing status.');
+
+                throw new Error(
+                    'Could not fetch processing status.'
+                );
+
             }
 
             const data = await response.json();
 
             const progress = Number(data.progress) || 0;
 
+
             if (statusElement) {
+
                 statusElement.textContent = progress;
+
             }
 
             if (progressBar) {
+
                 progressBar.value = progress;
+
             }
 
-            updateStages(data.status, progress);
+            updateStages(
+                data.status,
+                progress
+            );
 
             if (messageElement) {
+
                 messageElement.textContent =
                     stageMessages[data.status] ||
                     'Processing your lecture...';
+
             }
 
             if (data.is_finished) {
 
                 setTimeout(function () {
+
                     window.location.reload();
+
                 }, 800);
 
                 return;
@@ -653,30 +821,46 @@ document.addEventListener('DOMContentLoaded', function () {
 
         } catch (error) {
 
-            console.error('Processing status error:', error);
+            console.error(
+                'Processing status error:',
+                error
+            );
 
             if (messageElement) {
+
                 messageElement.textContent =
                     'Could not update status. Retrying...';
+
             }
 
         }
 
-        setTimeout(updateProcessingStatus, 2000);
+        setTimeout(
+            updateProcessingStatus,
+            2000
+        );
 
     }
 
 
-    // Initial state
-    updateStages(initialStatus, initialProgress);
+    // Initialize stages
+
+    updateStages(
+        initialStatus,
+        initialProgress
+    );
 
 
-    // Start polling only when processing is active
+    // Start polling only for active jobs
+
     if (activeStatuses.includes(initialStatus)) {
+
         updateProcessingStatus();
+
     }
 
 });
+
 </script>
 
 {% endblock %}
