@@ -1,15 +1,20 @@
-
 {% load static %}
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="{% if request.COOKIES.lecturememory_theme == 'light' %}light{% else %}dark{% endif %}">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#090e1a">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color"
+          content="{% if request.COOKIES.lecturememory_theme == 'light' %}#f5f3ff{% else %}#090e1a{% endif %}">
 
     <title>{% block title %}LectureMemory{% endblock %}</title>
 
     <link rel="stylesheet" href="{% static 'main/css/style.css' %}">
+
     {% block extra_css %}{% endblock %}
 </head>
 
@@ -17,18 +22,28 @@
 
 <div class="app-shell">
 
+    <!-- Sidebar -->
+
     <aside class="app-sidebar">
 
         <a href="{% url 'main:home' %}" class="brand">
+
             <span class="brand-mark">
-    <video autoplay muted loop playsinline>
-        <source src="{% static 'main/videos/lecturememory_logo.mp4.mp4' %}" type="video/mp4">
-    </video>
-</span>
+
+                <video autoplay muted loop playsinline>
+
+                    <source src="{% static 'main/videos/lecturememory_logo.mp4.mp4' %}"
+                            type="video/mp4">
+
+                </video>
+
+            </span>
+
             <span class="brand-copy">
                 <strong>Lecture<span>Memory</span></strong>
                 <small>INTELLIGENT LEARNING</small>
             </span>
+
         </a>
 
         <div class="sidebar-caption">WORKSPACE</div>
@@ -37,45 +52,65 @@
 
             <a class="sidebar-link{% if request.resolver_match.app_name == 'main' %} is-active{% endif %}"
                href="{% url 'main:home' %}">
-                <span class="nav-icon">⌂</span>
+
+                <span class="nav-icon">&#8962;</span>
+
                 Overview
+
             </a>
 
             {% if user.is_authenticated %}
 
                 <a class="sidebar-link{% if request.resolver_match.app_name == 'subjects' %} is-active{% endif %}"
                    href="{% url 'subjects:subject_list' %}">
-                    <span class="nav-icon">▤</span>
+
+                    <span class="nav-icon">&#9636;</span>
+
                     My Subjects
+
                 </a>
 
-    
                 <a class="sidebar-link{% if request.resolver_match.app_name == 'lectures' and request.resolver_match.url_name != 'create_lecture' %} is-active{% endif %}"
-                href="{% url 'lectures:lecture_list' %}">
-                    <span class="nav-icon">▷</span>
+                   href="{% url 'lectures:lecture_list' %}">
+
+                    <span class="nav-icon">&#9655;</span>
+
                     My Lectures
+
                 </a>
 
                 <a class="sidebar-link{% if request.resolver_match.url_name == 'create_lecture' %} is-active{% endif %}"
-                href="{% url 'lectures:create_lecture' %}">
-                    <span class="nav-icon">＋</span>
+                   href="{% url 'lectures:create_lecture' %}">
+
+                    <span class="nav-icon">&#65291;</span>
+
                     Upload Lecture
+
                 </a>
+
                 <a class="sidebar-link{% if request.resolver_match.app_name == 'processing' %} is-active{% endif %}"
                    href="{% url 'processing:processing_list' %}">
-                    <span class="nav-icon">✧</span>
+
+                    <span class="nav-icon">&#10023;</span>
+
                     AI Processing
+
                 </a>
+
                 <a class="sidebar-link{% if request.resolver_match.app_name == 'quizzes' %} is-active{% endif %}"
-                    href="{% url 'quizzes:quiz_list' %}">
-                        <span class="nav-icon">▤</span>
-                        My AI Quizzes
-                    </a>
-                 
+                   href="{% url 'quizzes:quiz_list' %}">
+
+                    <span class="nav-icon">&#9636;</span>
+
+                    My AI Quizzes
+
+                </a>
 
             {% endif %}
 
         </nav>
+
+        <!-- Account Navigation -->
 
         <div class="sidebar-bottom">
 
@@ -85,37 +120,61 @@
 
                 <a class="sidebar-link{% if request.resolver_match.url_name == 'profile' %} is-active{% endif %}"
                    href="{% url 'accounts:profile' %}">
-                    <span class="nav-icon">◎</span>
+
+                    <span class="nav-icon">&#9678;</span>
+
                     My Profile
+
                 </a>
 
                 {% if user.is_staff %}
-                    <a class="sidebar-link" href="{% url 'admin:index' %}">
-                        <span class="nav-icon">⚙</span>
+
+                    <a class="sidebar-link"
+                       href="{% url 'admin:index' %}">
+
+                        <span class="nav-icon">&#9881;</span>
+
                         Admin
+
                     </a>
+
                 {% endif %}
 
                 <form method="POST"
                       action="{% url 'accounts:logout' %}"
                       class="logout-form">
+
                     {% csrf_token %}
-                    <button type="submit" class="sidebar-link sidebar-button">
-                        <span class="nav-icon">↗</span>
+
+                    <button type="submit"
+                            class="sidebar-link sidebar-button">
+
+                        <span class="nav-icon">&#8599;</span>
+
                         Log out
+
                     </button>
+
                 </form>
 
             {% else %}
 
-                <a class="sidebar-link" href="{% url 'accounts:login' %}">
-                    <span class="nav-icon">↪</span>
+                <a class="sidebar-link"
+                   href="{% url 'accounts:login' %}">
+
+                    <span class="nav-icon">&#8618;</span>
+
                     Login
+
                 </a>
 
-                <a class="sidebar-link" href="{% url 'accounts:register' %}">
-                    <span class="nav-icon">＋</span>
+                <a class="sidebar-link"
+                   href="{% url 'accounts:register' %}">
+
+                    <span class="nav-icon">&#65291;</span>
+
                     Register
+
                 </a>
 
             {% endif %}
@@ -123,52 +182,76 @@
         </div>
 
         <div class="sidebar-brand-footer">
+
             <span class="brand-mark brand-mark-small">L</span>
+
             <span>Powered by intelligent learning</span>
+
         </div>
 
     </aside>
 
+    <!-- Main Application -->
+
     <div class="app-main">
+
+        <!-- Topbar -->
 
         <header class="topbar">
 
             <div class="topbar-intro">
+
                 <span class="topbar-greeting">
+
                     {% if user.is_authenticated %}
-                        Welcome back, {{ user.first_name|default:user.username }}
+
+                        Welcome back,
+                        {{ user.first_name|default:user.username }}
+
                     {% else %}
+
                         Welcome to LectureMemory
+
                     {% endif %}
+
                 </span>
+
                 <span class="topbar-context">
                     Your intelligent learning workspace.
                 </span>
+
             </div>
 
             <div class="topbar-actions">
 
                 {% if user.is_authenticated %}
 
+                    <!-- Search -->
+
                     <form class="topbar-search"
                           method="get"
                           action="{% url 'main:home' %}">
-                        <span>⌕</span>
+
+                        <span>&#8981;</span>
+
                         <input type="search"
                                name="q"
                                value="{{ search_query|default:'' }}"
                                placeholder="Search lectures...">
+
                     </form>
 
+                    <!-- Profile Picture -->
+
                     <a href="{% url 'accounts:profile' %}"
-                        class="avatar"
-                        title="My Profile"
-                        aria-label="My Profile">
+                       class="avatar"
+                       title="My Profile"
+                       aria-label="My Profile">
 
                         {% if user.profile.avatar %}
 
                             <img src="{{ user.profile.avatar.url }}"
-                                alt="Profile picture">
+                                 alt="Profile picture">
 
                         {% else %}
 
@@ -182,32 +265,91 @@
 
                     <a href="{% url 'accounts:login' %}"
                        class="button button-secondary">
+
                         Login
+
                     </a>
 
                 {% endif %}
+
+                <!-- Theme Switcher -->
+
+                <form method="POST"
+                      action="{% url 'main:toggle_theme' %}"
+                      class="theme-form">
+
+                    {% csrf_token %}
+
+                    <input type="hidden"
+                           name="next"
+                           value="{{ request.get_full_path }}">
+
+                    {% if request.COOKIES.lecturememory_theme == 'light' %}
+
+                        <button type="submit"
+                                class="theme-toggle"
+                                title="Switch to Dark Mode"
+                                aria-label="Switch to Dark Mode">
+
+                            &#9789;
+
+                        </button>
+
+                    {% else %}
+
+                        <button type="submit"
+                                class="theme-toggle"
+                                title="Switch to Light Mode"
+                                aria-label="Switch to Light Mode">
+
+                            &#9728;
+
+                        </button>
+
+                    {% endif %}
+
+                </form>
 
             </div>
 
         </header>
 
+        <!-- Django Messages -->
+
         {% if messages %}
+
             <section class="message-stack" aria-live="polite">
+
                 {% for message in messages %}
+
                     <div class="app-message app-message--{{ message.tags|default:'info' }}">
+
                         {{ message }}
+
                     </div>
+
                 {% endfor %}
+
             </section>
+
         {% endif %}
 
+        <!-- Page Content -->
+
         <main class="page-main">
+
             {% block content %}{% endblock %}
+
         </main>
 
+        <!-- Footer -->
+
         <footer class="app-footer">
-            <span>© 2026 LectureMemory</span>
+
+            <span>&copy; 2026 LectureMemory</span>
+
             <span>Learn smarter. Remember more.</span>
+
         </footer>
 
     </div>
