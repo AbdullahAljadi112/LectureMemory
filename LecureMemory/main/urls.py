@@ -5,4 +5,10 @@ app_name = 'main'
 
 urlpatterns = [
     path('', views.home, name='home'),
+
+    path(
+        'theme/toggle/',
+        views.toggle_theme,
+        name='toggle_theme'
+    ),
 ]
