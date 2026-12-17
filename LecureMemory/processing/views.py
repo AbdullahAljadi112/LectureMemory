@@ -14,7 +14,9 @@ from django.core.files.base import ContentFile
 from django.views.decorators.http import require_POST, require_GET
 from django.db import transaction, close_old_connections
 from django.db.models import Q
-from django.http import JsonResponse
+from django.http import JsonResponse, FileResponse
+from django.views.decorators.cache import never_cache
+from accounts.permissions import is_admin
 
 from lectures.models import Lecture
 from .models import ProcessingJob
@@ -484,3 +486,67 @@ def processing_delete(request, pk):
     return redirect(
         'processing:processing_list'
     )
+
+# ==========================================
+# Download Protected Enhanced PDF
+# ==========================================
+
+@login_required
+@require_GET
+@never_cache
+def download_enhanced_pdf(request, pk):
+
+    jobs = ProcessingJob.objects.filter(
+        status='completed'
+    )
+
+    if not is_admin(request.user):
+
+        jobs = jobs.filter(
+            lecture__user=request.user
+        )
+
+    job = get_object_or_404(
+        jobs,
+        pk=pk
+    )
+
+    if not job.enhanced_pdf:
+
+        messages.warning(
+            request,
+            'Enhanced PDF is not available.'
+        )
+
+        return redirect(
+            'processing:processing_list'
+        )
+
+    try:
+
+        file = job.enhanced_pdf.storage.open(
+            job.enhanced_pdf.name,
+            'rb'
+        )
+
+    except OSError:
+
+        messages.error(
+            request,
+            'The generated PDF file could not be found.'
+        )
+
+        return redirect(
+            'processing:processing_list'
+        )
+
+    response = FileResponse(
+        file,
+        as_attachment=True,
+        filename=Path(job.enhanced_pdf.name).name,
+        content_type='application/pdf'
+    )
+
+    response['X-Content-Type-Options'] = 'nosniff'
+
+    return response
