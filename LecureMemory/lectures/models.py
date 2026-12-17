@@ -1,4 +1,3 @@
-
 from django.db import models
 from django.conf import settings
 from django.core.validators import FileExtensionValidator
@@ -11,6 +10,13 @@ class Lecture(models.Model):
         ('processing', 'Processing'),
         ('completed', 'Completed'),
         ('failed', 'Failed'),
+    ]
+
+    PUBLICATION_CHOICES = [
+        ('private', 'Private'),
+        ('pending', 'Pending Approval'),
+        ('published', 'Published'),
+        ('rejected', 'Rejected'),
     ]
 
     user = models.ForeignKey(
@@ -45,10 +51,48 @@ class Lecture(models.Model):
         ]
     )
 
+    # AI processing status
+
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,
         default='pending'
+    )
+
+    # Publication status
+
+    publication_status = models.CharField(
+        max_length=20,
+        choices=PUBLICATION_CHOICES,
+        default='private',
+        db_index=True
+    )
+
+    publication_requested_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    publication_reviewed_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    publication_reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='reviewed_lectures'
+    )
+
+    publication_rejection_reason = models.TextField(
+        blank=True
+    )
+
+    published_at = models.DateTimeField(
+        null=True,
+        blank=True
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -57,3 +101,7 @@ class Lecture(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def is_published(self):
+        return self.publication_status == 'published'

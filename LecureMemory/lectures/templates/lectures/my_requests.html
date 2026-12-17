@@ -1,0 +1,150 @@
+{% extends 'main/base.html' %}
+
+{% block title %}My Requests | LectureMemory{% endblock %}
+
+{% block content %}
+
+<div class="pub-page">
+
+    <header class="pub-header">
+
+        <div>
+            <h1>My Requests</h1>
+            <p>Track the publication status of your lectures.</p>
+        </div>
+
+        <div class="pub-counter">
+
+            <strong>{{ lectures|length }}</strong>
+
+            Total Requests
+
+        </div>
+
+    </header>
+
+    {% if lectures %}
+
+        <div class="pub-grid">
+
+            {% for lecture in lectures %}
+
+                <article class="pub-card">
+
+                    <div class="pub-card-head">
+
+                        <span class="pub-icon">☷</span>
+
+                        {% if lecture.publication_status == 'pending' %}
+
+                            <span class="pub-status pub-status--pending">
+                                Pending Approval
+                            </span>
+
+                        {% elif lecture.publication_status == 'published' %}
+
+                            <span class="pub-status pub-status--published">
+                                Approved
+                            </span>
+
+                        {% elif lecture.publication_status == 'rejected' %}
+
+                            <span class="pub-status pub-status--rejected">
+                                Rejected
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <h2 dir="auto">{{ lecture.title }}</h2>
+
+                    <div class="pub-meta">
+
+                        <div>
+                            <span>Subject</span>
+                            <strong>{{ lecture.subject.name }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Submitted</span>
+
+                            <strong>
+                                {{ lecture.publication_requested_at|date:"M d, Y" }}
+                            </strong>
+                        </div>
+
+                        {% if lecture.publication_reviewed_by %}
+
+                            <div>
+                                <span>Reviewed by</span>
+                                <strong>
+                                    {{ lecture.publication_reviewed_by.username }}
+                                </strong>
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                    {% if lecture.publication_status == 'rejected' %}
+
+                        <div class="pub-notice pub-notice--error">
+
+                            <strong>Rejection Reason</strong>
+
+                            <p dir="auto">
+                                {{ lecture.publication_rejection_reason }}
+                            </p>
+
+                        </div>
+
+                    {% elif lecture.publication_status == 'pending' %}
+
+                        <div class="pub-notice pub-notice--waiting">
+                            Waiting for teacher approval.
+                        </div>
+
+                    {% endif %}
+
+                    <div class="pub-card-footer">
+
+                        <a href="{% url 'lectures:lecture_detail' lecture.pk %}"
+                           class="pub-btn">
+
+                            View Details <span>→</span>
+
+                        </a>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="pub-empty">
+
+            <div class="pub-empty-icon">☷</div>
+
+            <h2>No Publication Requests</h2>
+
+            <p>You have no active publication requests.</p>
+
+            <a href="{% url 'lectures:lecture_list' %}"
+               class="pub-btn">
+
+                My Lectures
+
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

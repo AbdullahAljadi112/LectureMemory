@@ -1,0 +1,125 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Publication Requests | LectureMemory{% endblock %}
+
+{% block content %}
+
+<div class="pub-page">
+
+    <header class="pub-header">
+
+        <div>
+
+            <h1>Publication Requests</h1>
+
+            <p>Review submitted lectures before publishing them.</p>
+
+        </div>
+
+        <div class="pub-counter">
+
+            <strong>{{ lectures|length }}</strong>
+
+            Pending Reviews
+
+        </div>
+
+    </header>
+
+    {% if lectures %}
+
+        <div class="pub-grid">
+
+            {% for lecture in lectures %}
+
+                <article class="pub-card">
+
+                    <div class="pub-card-head">
+
+                        <span class="pub-icon">☑</span>
+
+                        <span class="pub-status pub-status--pending">
+                            Pending Review
+                        </span>
+
+                    </div>
+
+                    <h2 dir="auto">{{ lecture.title }}</h2>
+
+                    <div class="pub-meta">
+
+                        <div>
+                            <span>Submitted by</span>
+                            <strong>{{ lecture.user.username }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Subject</span>
+                            <strong>{{ lecture.subject.name }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Request Date</span>
+                            <strong>
+                                {{ lecture.publication_requested_at|date:"M d, Y" }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    {% if lecture.description %}
+
+                        <p class="pub-description" dir="auto">
+
+                            {{ lecture.description|truncatechars:120 }}
+
+                        </p>
+
+                    {% endif %}
+
+                    <div class="pub-files">
+
+                        {% if lecture.pdf_file %}
+                            <span>📄 PDF</span>
+                        {% endif %}
+
+                        {% if lecture.video_file %}
+                            <span>▷ Video</span>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="pub-card-footer">
+
+                        <a href="{% url 'lectures:lecture_detail' lecture.pk %}"
+                           class="pub-btn">
+
+                            Review Lecture <span>→</span>
+
+                        </a>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="pub-empty">
+
+            <div class="pub-empty-icon">✓</div>
+
+            <h2>You're All Caught Up!</h2>
+
+            <p>There are no publication requests waiting for review.</p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

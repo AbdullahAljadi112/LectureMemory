@@ -1,8 +1,10 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en" data-theme="{% if request.COOKIES.lecturememory_theme == 'light' %}light{% else %}dark{% endif %}">
+<html lang="en"
+      data-theme="{% if request.COOKIES.lecturememory_theme == 'light' %}light{% else %}dark{% endif %}">
 
 <head>
+
     <meta charset="UTF-8">
 
     <meta name="viewport"
@@ -13,9 +15,11 @@
 
     <title>{% block title %}LectureMemory{% endblock %}</title>
 
-    <link rel="stylesheet" href="{% static 'main/css/style.css' %}">
+    <link rel="stylesheet"
+          href="{% static 'main/css/style.css' %}">
 
     {% block extra_css %}{% endblock %}
+
 </head>
 
 <body>
@@ -25,6 +29,8 @@
     <!-- Sidebar -->
 
     <aside class="app-sidebar">
+
+        <!-- Brand -->
 
         <a href="{% url 'main:home' %}" class="brand">
 
@@ -40,15 +46,23 @@
             </span>
 
             <span class="brand-copy">
+
                 <strong>Lecture<span>Memory</span></strong>
+
                 <small>INTELLIGENT LEARNING</small>
+
             </span>
 
         </a>
 
+
+        <!-- Workspace Navigation -->
+
         <div class="sidebar-caption">WORKSPACE</div>
 
         <nav class="sidebar-nav">
+
+            <!-- Overview -->
 
             <a class="sidebar-link{% if request.resolver_match.app_name == 'main' %} is-active{% endif %}"
                href="{% url 'main:home' %}">
@@ -61,6 +75,8 @@
 
             {% if user.is_authenticated %}
 
+                <!-- My Subjects -->
+
                 <a class="sidebar-link{% if request.resolver_match.app_name == 'subjects' %} is-active{% endif %}"
                    href="{% url 'subjects:subject_list' %}">
 
@@ -70,45 +86,144 @@
 
                 </a>
 
-                <a class="sidebar-link{% if request.resolver_match.app_name == 'lectures' and request.resolver_match.url_name != 'create_lecture' %} is-active{% endif %}"
-                   href="{% url 'lectures:lecture_list' %}">
 
-                    <span class="nav-icon">&#9655;</span>
+                <!-- Lectures Dropdown -->
 
-                    My Lectures
+                <details class="sidebar-group"
+                         {% if request.resolver_match.app_name == 'lectures' %}open{% endif %}>
 
-                </a>
+                    <summary class="sidebar-link sidebar-group-toggle">
 
-                <a class="sidebar-link{% if request.resolver_match.url_name == 'create_lecture' %} is-active{% endif %}"
-                   href="{% url 'lectures:create_lecture' %}">
+                        <span class="nav-icon">&#9655;</span>
 
-                    <span class="nav-icon">&#65291;</span>
+                        <span>Lectures</span>
 
-                    Upload Lecture
+                        <span class="sidebar-chevron">&#8250;</span>
 
-                </a>
+                    </summary>
 
-                <a class="sidebar-link{% if request.resolver_match.app_name == 'processing' %} is-active{% endif %}"
-                   href="{% url 'processing:processing_list' %}">
+                    <div class="sidebar-subnav">
 
-                    <span class="nav-icon">&#10023;</span>
+                        <!-- My Lectures -->
 
-                    AI Processing
+                        <a class="sidebar-link{% if request.resolver_match.url_name == 'lecture_list' or request.resolver_match.url_name == 'edit_lecture' or request.resolver_match.url_name == 'delete_lecture' or request.resolver_match.url_name == 'lecture_detail' and can_manage %} is-active{% endif %}"
+                           href="{% url 'lectures:lecture_list' %}">
 
-                </a>
+                            <span class="nav-icon">&#9655;</span>
 
-                <a class="sidebar-link{% if request.resolver_match.app_name == 'quizzes' %} is-active{% endif %}"
-                   href="{% url 'quizzes:quiz_list' %}">
+                            My Lectures
 
-                    <span class="nav-icon">&#9636;</span>
+                        </a>
 
-                    My AI Quizzes
 
-                </a>
+                        <!-- Upload Lecture -->
+
+                        <a class="sidebar-link{% if request.resolver_match.url_name == 'create_lecture' %} is-active{% endif %}"
+                           href="{% url 'lectures:create_lecture' %}">
+
+                            <span class="nav-icon">&#65291;</span>
+
+                            Upload Lecture
+
+                        </a>
+
+
+                        <!-- Public Lectures -->
+
+                        <a class="sidebar-link{% if request.resolver_match.url_name == 'public_lectures' or request.resolver_match.url_name == 'lecture_detail' and not can_manage and lecture.publication_status == 'published' %} is-active{% endif %}"
+                           href="{% url 'lectures:public_lectures' %}">
+
+                            <span class="nav-icon">&#9678;</span>
+
+                            Public Lectures
+
+                        </a>
+
+
+                        <!-- Student Requests -->
+
+                        {% if current_user_role == 'Student' %}
+
+                            <a class="sidebar-link{% if request.resolver_match.url_name == 'my_requests' %} is-active{% endif %}"
+                               href="{% url 'lectures:my_requests' %}">
+
+                                <span class="nav-icon">&#9783;</span>
+
+                                My Requests
+
+                            </a>
+
+                        {% endif %}
+
+
+                        <!-- Teacher and Admin Requests -->
+
+                        {% if can_review_publications %}
+
+                            <a class="sidebar-link{% if request.resolver_match.url_name == 'publication_requests' or request.resolver_match.url_name == 'lecture_detail' and can_review and not can_manage %} is-active{% endif %}"
+                               href="{% url 'lectures:publication_requests' %}">
+
+                                <span class="nav-icon">&#9745;</span>
+
+                                Publication Requests
+
+                            </a>
+
+                        {% endif %}
+
+                    </div>
+
+                </details>
+
+
+                <!-- AI Dropdown -->
+
+                <details class="sidebar-group"
+                         {% if request.resolver_match.app_name == 'processing' or request.resolver_match.app_name == 'quizzes' %}open{% endif %}>
+
+                    <summary class="sidebar-link sidebar-group-toggle">
+
+                        <span class="nav-icon">&#10023;</span>
+
+                        <span>AI</span>
+
+                        <span class="sidebar-chevron">&#8250;</span>
+
+                    </summary>
+
+                    <div class="sidebar-subnav">
+
+                        <!-- AI Processing -->
+
+                        <a class="sidebar-link{% if request.resolver_match.app_name == 'processing' %} is-active{% endif %}"
+                           href="{% url 'processing:processing_list' %}">
+
+                            <span class="nav-icon">&#10023;</span>
+
+                            AI Processing
+
+                        </a>
+
+
+                        <!-- AI Quiz -->
+
+                        <a class="sidebar-link{% if request.resolver_match.app_name == 'quizzes' %} is-active{% endif %}"
+                           href="{% url 'quizzes:quiz_list' %}">
+
+                            <span class="nav-icon">&#9636;</span>
+
+                            AI Quiz
+
+                        </a>
+
+                    </div>
+
+                </details>
 
             {% endif %}
 
         </nav>
+
 
         <!-- Account Navigation -->
 
@@ -118,6 +233,8 @@
 
             {% if user.is_authenticated %}
 
+                <!-- My Profile -->
+
                 <a class="sidebar-link{% if request.resolver_match.url_name == 'profile' %} is-active{% endif %}"
                    href="{% url 'accounts:profile' %}">
 
@@ -126,6 +243,25 @@
                     My Profile
 
                 </a>
+
+
+                <!-- User Management: Admin Only -->
+
+                {% if user.is_superuser and user.is_active %}
+
+                    <a class="sidebar-link{% if request.resolver_match.url_name == 'user_management' %} is-active{% endif %}"
+                       href="{% url 'accounts:user_management' %}">
+
+                        <span class="nav-icon">&#9817;</span>
+
+                        User Management
+
+                    </a>
+
+                {% endif %}
+
+
+                <!-- Django Admin -->
 
                 {% if user.is_staff %}
 
@@ -139,6 +275,9 @@
                     </a>
 
                 {% endif %}
+
+
+                <!-- Logout -->
 
                 <form method="POST"
                       action="{% url 'accounts:logout' %}"
@@ -159,6 +298,8 @@
 
             {% else %}
 
+                <!-- Login -->
+
                 <a class="sidebar-link"
                    href="{% url 'accounts:login' %}">
 
@@ -167,6 +308,9 @@
                     Login
 
                 </a>
+
+
+                <!-- Register -->
 
                 <a class="sidebar-link"
                    href="{% url 'accounts:register' %}">
@@ -181,15 +325,21 @@
 
         </div>
 
+
+        <!-- Sidebar Footer -->
+
         <div class="sidebar-brand-footer">
 
-            <span class="brand-mark brand-mark-small">L</span>
+            <span class="brand-mark brand-mark-small">
+                L
+            </span>
 
             <span>Powered by intelligent learning</span>
 
         </div>
 
     </aside>
+
 
     <!-- Main Application -->
 
@@ -217,10 +367,15 @@
                 </span>
 
                 <span class="topbar-context">
+
                     Your intelligent learning workspace.
+
                 </span>
 
             </div>
+
+
+            <!-- Topbar Actions -->
 
             <div class="topbar-actions">
 
@@ -240,6 +395,7 @@
                                placeholder="Search lectures...">
 
                     </form>
+
 
                     <!-- Profile Picture -->
 
@@ -271,6 +427,7 @@
                     </a>
 
                 {% endif %}
+
 
                 <!-- Theme Switcher -->
 
@@ -314,6 +471,7 @@
 
         </header>
 
+
         <!-- Django Messages -->
 
         {% if messages %}
@@ -334,6 +492,7 @@
 
         {% endif %}
 
+
         <!-- Page Content -->
 
         <main class="page-main">
@@ -341,6 +500,7 @@
             {% block content %}{% endblock %}
 
         </main>
+
 
         <!-- Footer -->
 

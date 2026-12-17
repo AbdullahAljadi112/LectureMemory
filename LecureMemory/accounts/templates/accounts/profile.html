@@ -166,39 +166,6 @@
 
         </section>
 
-        <section class="profile-panel">
-
-            <h2>Recent Lectures</h2>
-
-            {% for lecture in recent_lectures %}
-
-                <div class="profile-activity">
-
-                    <span class="profile-stat-icon">▷</span>
-
-                    <div>
-                        <strong>{{ lecture.title }}</strong>
-                        <p>{{ lecture.created_at|date:"d M Y" }}</p>
-                    </div>
-
-                    <span class="profile-status">
-                        {{ lecture.get_status_display }}
-                    </span>
-
-                </div>
-
-            {% empty %}
-
-                <p>No lectures uploaded yet.</p>
-
-            {% endfor %}
-
-            <a href="{% url 'lectures:lecture_list' %}"
-               class="profile-btn">
-                View All Lectures
-            </a>
-
-        </section>
 
     </div>
 

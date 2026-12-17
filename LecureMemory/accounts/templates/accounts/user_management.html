@@ -1,0 +1,162 @@
+{% extends 'main/base.html' %}
+
+{% block title %}User Management | LectureMemory{% endblock %}
+
+{% block content %}
+
+<div class="pub-page">
+
+    <header class="pub-header">
+
+        <div>
+
+            <h1>User Management</h1>
+
+            <p>Manage accounts and assign user permissions.</p>
+
+        </div>
+
+        <div class="pub-counter">
+
+            <strong>{{ members|length }}</strong>
+
+            Registered Users
+
+        </div>
+
+    </header>
+
+    <div class="pub-grid">
+
+        {% for member in members %}
+
+            <article class="pub-card">
+
+                <div class="pub-card-head">
+
+                    <div class="pub-avatar">
+
+                        {{ member.username|first|upper }}
+
+                    </div>
+
+                    {% if member.role == 'Admin' %}
+
+                        <span class="pub-status pub-status--admin">
+                            Admin
+                        </span>
+
+                    {% elif member.role == 'Teacher' %}
+
+                        <span class="pub-status pub-status--teacher">
+                            Teacher
+                        </span>
+
+                    {% else %}
+
+                        <span class="pub-status pub-status--student">
+                            Student
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+                <h2 dir="auto">{{ member.username }}</h2>
+
+                <p class="pub-description">
+
+                    {{ member.email|default:"No email address" }}
+
+                </p>
+
+                <div class="pub-meta">
+
+                    <div>
+                        <span>Account Status</span>
+
+                        {% if member.is_active %}
+
+                            <strong class="pub-text-success">
+                                Active
+                            </strong>
+
+                        {% else %}
+
+                            <strong class="pub-text-error">
+                                Inactive
+                            </strong>
+
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <span>Joined</span>
+                        <strong>{{ member.date_joined|date:"M d, Y" }}</strong>
+                    </div>
+
+                </div>
+
+                <div class="pub-card-footer">
+
+                    {% if member.role == 'Admin' %}
+
+                        <div class="pub-notice">
+
+                            🔒 Protected administrator account
+
+                        </div>
+
+                    {% else %}
+
+                        <form class="pub-role-form"
+                              method="POST"
+                              action="{% url 'accounts:update_user_role' member.pk %}">
+
+                            {% csrf_token %}
+
+                            <label for="role-{{ member.pk }}">
+                                Account Role
+                            </label>
+
+                            <select id="role-{{ member.pk }}" name="role">
+
+                                <option value="student"
+                                    {% if member.role == 'Student' %}selected{% endif %}>
+                                    Student
+                                </option>
+
+                                <option value="teacher"
+                                    {% if member.role == 'Teacher' %}selected{% endif %}>
+                                    Teacher
+                                </option>
+
+                            </select>
+
+                            <button type="submit" class="pub-btn">
+                                Save Changes
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <div class="pub-empty">
+
+                <h2>No Users Found</h2>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -14,9 +14,8 @@ urlpatterns = [
     path('quizzes/', include('quizzes.urls')),
 ]
 
-
 if settings.DEBUG:
     urlpatterns += static(
         '/media/avatars/',
-        document_root=settings.BASE_DIR / 'media' / 'avatars'
+        document_root=settings.MEDIA_ROOT / 'avatars'
     )

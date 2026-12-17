@@ -5,8 +5,8 @@ from django.core.files.storage import FileSystemStorage
 
 def get_avatar_storage():
     return FileSystemStorage(
-        location=settings.BASE_DIR / 'media',
-        base_url='/media/'
+        location=settings.MEDIA_ROOT,
+        base_url=settings.MEDIA_URL
     )
 
 

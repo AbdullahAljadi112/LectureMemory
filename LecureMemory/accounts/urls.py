@@ -3,7 +3,7 @@ from django.urls import path, reverse_lazy
 from django.views.generic import RedirectView
 from django.contrib.auth import views as auth_views
 
-from . import views
+from . import views,management_views
 
 app_name = "accounts"
 
@@ -19,11 +19,7 @@ urlpatterns = [
     path("logout/", views.logout_view, name="logout"),
     path("profile/", views.profile_view, name="profile"),
 
-    path(
-        "profile/edit/",
-        views.edit_profile_view,
-        name="edit_profile",
-    ),
+    path("profile/edit/",views.edit_profile_view,name="edit_profile",),
 
     path(
         "profile/change-password/",
@@ -83,6 +79,16 @@ urlpatterns = [
         views.remove_avatar_view,
         name="remove_avatar",
     ),
+path(
+    'users/',
+    management_views.user_management,
+    name='user_management'
+),
 
+path(
+    'users/<int:pk>/role/',
+    management_views.update_user_role,
+    name='update_user_role'
+),
 
 ]

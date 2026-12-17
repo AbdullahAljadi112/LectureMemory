@@ -1,115 +1,291 @@
-
 {% extends 'main/base.html' %}
 
 {% block title %}{{ lecture.title }} | LectureMemory{% endblock %}
 
 {% block content %}
 
-<h1>📚 {{ lecture.title }}</h1>
+<div class="lecture-detail-page">
 
-<p>📁 Subject: {{ lecture.subject.name }}</p>
+    <h1>📚 {{ lecture.title }}</h1>
 
-<p>Description: {{ lecture.description|default:"No description" }}</p>
+    <p>Subject: {{ lecture.subject.name }}</p>
 
-<p>Status: {{ lecture.get_status_display }}</p>
-
-<p>📅 Created: {{ lecture.created_at }}</p>
-
-<hr>
-
-<h2>📂 Original Files</h2>
-
-<!-- PDF -->
-<p>
-    📄 PDF:
-
-    {% if pdf_available %}
-
-        <a href="{{ lecture.pdf_file.url }}"
-           target="_blank"
-           rel="noopener noreferrer">
-            View PDF
-        </a>
-
-    {% else %}
-
-        <span class="file-unavailable">
-            ⚠️ PDF file is not available. Please upload it again.
-        </span>
-
-    {% endif %}
-</p>
-
-<!-- Video -->
-<p>
-    🎥 Video:
-
-    {% if video_available %}
-
-        <a href="{{ lecture.video_file.url }}"
-           target="_blank"
-           rel="noopener noreferrer">
-            View Video
-        </a>
-
-    {% else %}
-
-        <span class="file-unavailable">
-            ⚠️ Video file is not available. Please upload it again.
-        </span>
-
-    {% endif %}
-</p>
-
-<hr>
-
-<h2>🤖 AI Processing</h2>
-
-{% if lecture.processing_job %}
+    <p>Uploaded by: {{ lecture.user.username }}</p>
 
     <p>
-        Status: {{ lecture.processing_job.get_status_display }}
+        Description:
+        {{ lecture.description|default:"No description" }}
     </p>
 
-    <a href="{% url 'processing:processing_detail' lecture.processing_job.pk %}">
-        View Processing Details
+    <p>Created: {{ lecture.created_at }}</p>
+
+    <hr>
+
+    <!-- Publication Status -->
+
+    <h2>🌐 Publication Status</h2>
+
+    {% if lecture.publication_status == 'published' %}
+
+        <span class="status-badge status-completed">
+            🌐 Published
+        </span>
+
+    {% elif lecture.publication_status == 'pending' %}
+
+        <span class="status-badge status-pending">
+            ⏳ Pending Approval
+        </span>
+
+    {% elif lecture.publication_status == 'rejected' %}
+
+        <span class="status-badge status-failed">
+            ❌ Rejected
+        </span>
+
+        <p>
+            Reason: {{ lecture.publication_rejection_reason }}
+        </p>
+
+    {% else %}
+
+        <span class="status-badge">
+            🔒 Private
+        </span>
+
+    {% endif %}
+
+    <!-- Publication Actions -->
+
+    {% if can_manage %}
+
+        {% if lecture.publication_status == 'private' or lecture.publication_status == 'rejected' %}
+
+            <form method="POST"
+                  action="{% url 'lectures:request_publication' lecture.pk %}">
+
+                {% csrf_token %}
+
+                <button type="submit">
+
+                    {% if can_publish_directly %}
+
+                        🌐 Publish Lecture
+
+                    {% else %}
+
+                        📤 Request Publication
+
+                    {% endif %}
+
+                </button>
+
+            </form>
+
+        {% elif lecture.publication_status == 'pending' or lecture.publication_status == 'published' %}
+
+            <form method="POST"
+                  action="{% url 'lectures:withdraw_publication' lecture.pk %}">
+
+                {% csrf_token %}
+
+                <button type="submit">
+
+                    {% if lecture.publication_status == 'pending' %}
+
+                        Cancel Request
+
+                    {% else %}
+
+                        🔒 Make Private
+
+                    {% endif %}
+
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    {% endif %}
+
+    <hr>
+
+    <!-- Original Files -->
+
+    <h2>📂 Original Files</h2>
+
+    <p>
+
+        📄 PDF:
+
+        {% if pdf_available %}
+
+            <a href="{% url 'lectures:lecture_file' lecture.pk 'pdf' %}"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                View PDF
+
+            </a>
+
+        {% elif lecture.pdf_file %}
+
+            <span class="file-unavailable">
+                PDF file is unavailable.
+            </span>
+
+        {% else %}
+
+            Not uploaded.
+
+        {% endif %}
+
+    </p>
+
+    <p>
+
+        🎥 Video:
+
+        {% if video_available %}
+
+            <a href="{% url 'lectures:lecture_file' lecture.pk 'video' %}"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                View Video
+
+            </a>
+
+        {% elif lecture.video_file %}
+
+            <span class="file-unavailable">
+                Video file is unavailable.
+            </span>
+
+        {% else %}
+
+            Not uploaded.
+
+        {% endif %}
+
+    </p>
+
+    <!-- Teacher Review -->
+
+    {% if can_review %}
+
+        <hr>
+
+        <h2>📝 Review Publication</h2>
+
+        <form method="POST"
+              action="{% url 'lectures:review_publication' lecture.pk %}">
+
+            {% csrf_token %}
+
+            <input type="hidden"
+                   name="action"
+                   value="approve">
+
+            <button type="submit">
+                ✅ Approve Publication
+            </button>
+
+        </form>
+
+        <form method="POST"
+              action="{% url 'lectures:review_publication' lecture.pk %}">
+
+            {% csrf_token %}
+
+            <input type="hidden"
+                   name="action"
+                   value="reject">
+
+            <label for="reason">
+                Rejection Reason
+            </label>
+
+            <textarea id="reason"
+                      name="reason"
+                      maxlength="1000"
+                      required
+                      placeholder="Explain why the request was rejected..."></textarea>
+
+            <button type="submit">
+                ❌ Reject Publication
+            </button>
+
+        </form>
+
+    {% endif %}
+
+    <!-- Private AI Processing -->
+
+    {% if is_owner %}
+
+        <hr>
+
+        <h2>🤖 AI Processing</h2>
+
+        <p>Status: {{ lecture.get_status_display }}</p>
+
+        {% if lecture.processing_job %}
+
+            <a href="{% url 'processing:processing_detail' lecture.processing_job.pk %}">
+                View Processing Details
+            </a>
+
+        {% elif pdf_available or video_available %}
+
+            <form method="POST"
+                  action="{% url 'processing:start_processing' lecture.pk %}">
+
+                {% csrf_token %}
+
+                <button type="submit">
+                    🚀 Start AI Processing
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <p class="file-unavailable">
+                Please upload at least one available file.
+            </p>
+
+        {% endif %}
+
+    {% endif %}
+
+    <hr>
+
+    <!-- Lecture Management -->
+
+    {% if can_manage %}
+
+        <h2>⚙️ Lecture Actions</h2>
+
+        {% if lecture.publication_status == 'private' or lecture.publication_status == 'rejected' %}
+
+            <a href="{% url 'lectures:edit_lecture' lecture.pk %}">
+                ✏️ Edit Lecture
+            </a>
+
+        {% endif %}
+
+        <a href="{% url 'lectures:delete_lecture' lecture.pk %}">
+            🗑️ Delete Lecture
+        </a>
+
+    {% endif %}
+
+    <a href="{% url 'lectures:lecture_list' %}">
+        ← Back to Lectures
     </a>
 
-{% elif pdf_available or video_available %}
-
-    <form method="POST"
-          action="{% url 'processing:start_processing' lecture.pk %}">
-
-        {% csrf_token %}
-
-        <button type="submit">
-            🚀 Start AI Processing
-        </button>
-
-    </form>
-
-{% else %}
-
-    <p class="file-unavailable">
-        ⚠️ Please upload at least one available file before processing.
-    </p>
-
-{% endif %}
-
-<hr>
-
-<h2>⚙️ Lecture Actions</h2>
-
-<a href="{% url 'lectures:edit_lecture' lecture.pk %}">
-    ✏️ Edit Lecture
-</a>
-
-<a href="{% url 'lectures:delete_lecture' lecture.pk %}">
-    🗑️ Delete Lecture
-</a>
-
-<a href="{% url 'lectures:lecture_list' %}">
-    ← Back to Lectures
-</a>
+</div>
 
 {% endblock %}

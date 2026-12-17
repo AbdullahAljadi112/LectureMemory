@@ -1,0 +1,36 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Access Denied | LectureMemory{% endblock %}
+
+{% block content %}
+
+<div class="permission-denied-page">
+
+    <div class="permission-denied-card">
+
+        <div class="permission-denied-icon">
+            🔒
+        </div>
+
+        <span class="permission-denied-code">
+            403
+        </span>
+
+        <h1>Access Denied</h1>
+
+        <p>
+            You do not have permission to access this page.
+        </p>
+
+        <a href="{% url 'main:home' %}"
+           class="permission-denied-back">
+
+            ← Back to Overview
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
