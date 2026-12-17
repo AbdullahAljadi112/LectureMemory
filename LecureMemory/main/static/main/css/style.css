@@ -4693,3 +4693,656 @@ html[data-theme="light"] .pub-page {
         transform: none;
     }
 }
+/* ==========================================
+   LECTURE DETAILS PAGE
+========================================== */
+
+.ld-page {
+    --ld-success: #4ade80;
+    --ld-warning: #fbbf24;
+    --ld-danger: #fb7185;
+    --ld-blue: #60a5fa;
+
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+
+    width: 100%;
+    max-width: 1350px;
+    margin: 0 auto;
+
+    color: var(--text);
+}
+
+html[data-theme="light"] .ld-page {
+    --ld-success: #047857;
+    --ld-warning: #b45309;
+    --ld-danger: #be123c;
+    --ld-blue: #1d4ed8;
+}
+
+
+/* Navigation */
+
+.ld-navigation a {
+    display: inline-flex;
+    align-items: center;
+    color: var(--primary-light);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.ld-navigation a:hover {
+    text-decoration: underline;
+}
+
+
+/* Main Cards */
+
+.ld-hero,
+.ld-card {
+    min-width: 0;
+    padding: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: 0 6px 24px rgba(76, 29, 149, 0.04);
+}
+
+.ld-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+}
+
+
+/* Lecture Overview */
+
+.ld-hero-heading {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin-bottom: 30px;
+}
+
+.ld-hero-heading > div {
+    min-width: 0;
+}
+
+.ld-hero-icon {
+    width: 78px;
+    height: 78px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+
+    background: rgba(139, 92, 246, 0.12);
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    border-radius: 22px;
+
+    font-size: 36px;
+}
+
+.ld-hero-heading h1 {
+    margin: 0 0 6px;
+    color: var(--text);
+    font-size: clamp(24px, 3vw, 36px);
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.ld-hero-heading p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+
+/* Lecture Information */
+
+.ld-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.ld-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+
+    padding: 16px;
+    background: var(--surface-hover, var(--surface));
+    border: 1px solid var(--border);
+    border-radius: 13px;
+}
+
+.ld-meta-item span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.ld-meta-item strong {
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+
+/* Description */
+
+.ld-description {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.ld-description h3 {
+    font-size: 15px;
+    color: var(--text);
+    margin: 0 0 10px;
+}
+
+.ld-description p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* Publication and AI Layout */
+
+.ld-overview-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+
+    gap: 24px;
+}
+
+.ld-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.ld-section-icon {
+    width: 44px;
+    height: 44px;
+
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+
+    background: rgba(139, 92, 246, 0.12);
+    color: var(--primary-light);
+    border-radius: 13px;
+    font-size: 20px;
+}
+
+.ld-card-heading h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.ld-muted {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.ld-card-actions {
+    width: 100%;
+    margin-top: auto;
+    padding-top: 6px;
+}
+
+
+/* Status Badges */
+
+.ld-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    width: fit-content;
+    padding: 7px 13px;
+    border: 1px solid transparent;
+    border-radius: 30px;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.ld-chip::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.ld-chip--published,
+.ld-ai--completed {
+    color: var(--ld-success);
+    background: rgba(34, 197, 94, 0.1);
+    border-color: rgba(34, 197, 94, 0.25);
+}
+
+.ld-chip--pending,
+.ld-ai--pending {
+    color: var(--ld-warning);
+    background: rgba(245, 158, 11, 0.1);
+    border-color: rgba(245, 158, 11, 0.25);
+}
+
+.ld-chip--rejected,
+.ld-ai--failed {
+    color: var(--ld-danger);
+    background: rgba(244, 63, 94, 0.1);
+    border-color: rgba(244, 63, 94, 0.25);
+}
+
+.ld-chip--private {
+    color: var(--muted);
+    background: var(--surface-hover, var(--surface));
+    border-color: var(--border);
+}
+
+.ld-ai--processing {
+    color: var(--ld-blue);
+    background: rgba(59, 130, 246, 0.1);
+    border-color: rgba(59, 130, 246, 0.25);
+}
+
+
+/* Lecture Files */
+
+.ld-file-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    width: 100%;
+    padding: 18px;
+
+    border: 1px solid var(--border);
+    background: var(--surface-hover, var(--surface));
+    border-radius: 15px;
+}
+
+.ld-file-icon {
+    width: 48px;
+    height: 48px;
+
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+
+    border-radius: 12px;
+    font-weight: 800;
+}
+
+.ld-file-pdf {
+    background: rgba(239, 68, 68, 0.12);
+    color: var(--ld-danger);
+    font-size: 12px;
+}
+
+.ld-file-video {
+    background: rgba(139, 92, 246, 0.12);
+    color: var(--primary-light);
+    font-size: 18px;
+}
+
+.ld-file-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.ld-file-info h3 {
+    color: var(--text);
+    font-size: 15px;
+    margin: 0 0 5px;
+}
+
+.ld-file-info p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+.ld-file-info .ld-unavailable {
+    color: var(--ld-danger);
+}
+
+
+/* Buttons */
+
+.ld-page .ld-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 42px;
+    padding: 10px 19px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+
+    cursor: pointer;
+    transition:
+        filter 0.2s ease,
+        border-color 0.2s ease,
+        background 0.2s ease;
+}
+
+.ld-page .ld-btn-primary {
+    background: linear-gradient(135deg, #7c3aed, #4f46e5);
+    color: #fff;
+}
+
+.ld-page .ld-btn-secondary {
+    background: rgba(139, 92, 246, 0.08);
+    border-color: rgba(139, 92, 246, 0.25);
+    color: var(--primary-light);
+}
+
+.ld-page .ld-btn-success {
+    background: #047857;
+    color: #fff;
+}
+
+.ld-page .ld-btn-danger {
+    background: rgba(239, 68, 68, 0.08);
+    color: var(--ld-danger);
+    border-color: rgba(239, 68, 68, 0.25);
+}
+
+.ld-page .ld-btn:hover {
+    filter: brightness(1.1);
+}
+
+.ld-page .ld-btn-danger:hover {
+    background: rgba(239, 68, 68, 0.15);
+}
+
+.ld-page .ld-btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+.ld-card-actions .ld-btn {
+    width: 100%;
+}
+
+
+/* Forms */
+
+.ld-page .ld-form {
+    width: 100%;
+    max-width: none;
+
+    padding: 0;
+    margin: 0;
+
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+
+/* Review Section */
+
+.ld-review-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+
+    gap: 18px;
+    width: 100%;
+}
+
+.ld-review-option {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+
+    padding: 20px;
+    background: var(--surface-hover, var(--surface));
+    border: 1px solid var(--border);
+    border-radius: 15px;
+}
+
+.ld-review-option h3 {
+    color: var(--text);
+    font-size: 16px;
+    margin: 0;
+}
+
+.ld-review-option p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.ld-page .ld-review-option > .ld-form {
+    margin-top: auto;
+}
+
+.ld-page .ld-reject-form {
+    display: grid;
+    gap: 10px;
+}
+
+.ld-review-option label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.ld-review-option textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 12px;
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    background: var(--surface);
+    color: var(--text);
+
+    font-size: 13px;
+    resize: vertical;
+}
+
+.ld-review-option .ld-btn {
+    width: 100%;
+}
+
+
+/* Rejection Message */
+
+.ld-error {
+    width: 100%;
+    padding: 14px;
+
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    border-radius: 12px;
+
+    color: var(--ld-danger);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.ld-error p {
+    margin: 5px 0 0;
+    overflow-wrap: anywhere;
+}
+
+
+/* Lecture Actions */
+
+.ld-management-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+
+/* Responsive Layout */
+
+@media (max-width: 700px) {
+
+    .ld-page {
+        gap: 18px;
+    }
+
+    .ld-hero,
+    .ld-card {
+        padding: 20px;
+    }
+
+    .ld-meta-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ld-hero-heading {
+        gap: 14px;
+    }
+
+    .ld-hero-icon {
+        width: 58px;
+        height: 58px;
+        font-size: 26px;
+    }
+
+    .ld-file-row {
+        flex-wrap: wrap;
+    }
+
+    .ld-file-row .ld-btn {
+        width: 100%;
+    }
+
+    .ld-management-actions {
+        width: 100%;
+    }
+
+    .ld-management-actions .ld-btn {
+        flex: 1;
+    }
+
+}
+/* ==============================
+   LECTURE SEARCH
+============================== */
+
+.topbar-search .topbar-search-btn {
+    display: grid;
+    place-items: center;
+    border: 0;
+    padding: 0;
+    min-height: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--muted);
+    font-size: 22px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.topbar-search .topbar-search-btn:hover {
+    color: var(--primary);
+    background: transparent;
+}
+
+.topbar-search:focus-within {
+    border-color: var(--primary);
+}
+
+.topbar-search input {
+    min-width: 0;
+}
+
+.search-result-card,
+.search-empty {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.search-result-card {
+    transition: transform .2s, border-color .2s;
+}
+
+.search-result-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--primary);
+}
+
+.search-result-card h3 {
+    font-size: 21px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.search-result-card p {
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.search-result-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: rgba(139, 92, 246, .12);
+    color: var(--primary);
+    font-size: 26px;
+}
+
+.search-result-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px 20px;
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+    color: #fff;
+    font-weight: 600;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.search-result-btn:hover {
+    color: #fff;
+    filter: brightness(1.1);
+}
+
+.search-empty-icon {
+    font-size: 64px;
+    color: var(--primary);
+    margin-bottom: 20px;
+}

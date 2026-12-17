@@ -11,4 +11,10 @@ urlpatterns = [
         views.toggle_theme,
         name='toggle_theme'
     ),
+
+    path(
+        'search/',
+        views.search_lectures,
+        name='search_lectures'
+    ),
 ]

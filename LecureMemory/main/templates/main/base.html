@@ -383,18 +383,37 @@
 
                     <!-- Search -->
 
-                    <form class="topbar-search"
-                          method="get"
-                          action="{% url 'main:home' %}">
+                   <form class="topbar-search"
+      method="GET"
+      role="search"
+      action="{% url 'main:search_lectures' %}">
 
-                        <span>&#8981;</span>
+    <button type="submit"
+            class="topbar-search-btn"
+            aria-label="Search lectures">
+        &#8981;
+    </button>
 
-                        <input type="search"
-                               name="q"
-                               value="{{ search_query|default:'' }}"
-                               placeholder="Search lectures...">
+    <input type="search"
+           name="q"
+           list="lecture-suggestions"
+           value="{{ search_query|default:'' }}"
+           placeholder="Search lectures..."
+           aria-label="Search lectures"
+           maxlength="150"
+           required>
 
-                    </form>
+    <datalist id="lecture-suggestions">
+
+        {% for title in lecture_suggestions %}
+
+            <option value="{{ title }}"></option>
+
+        {% endfor %}
+
+    </datalist>
+
+</form>
 
 
                     <!-- Profile Picture -->
