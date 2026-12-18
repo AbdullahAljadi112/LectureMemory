@@ -1,3 +1,9 @@
+from django.contrib.auth.decorators import login_required
+from django.db.models import Q
+from django.views.decorators.cache import never_cache
+from django.core.paginator import Paginator
+
+from lectures.views import visible_lectures
 from django.shortcuts import render, redirect
 from django.views.decorators.http import require_POST
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -48,3 +54,38 @@ def toggle_theme(request):
     )
 
     return response
+@login_required
+@never_cache
+def search_lectures(request):
+
+    query = request.GET.get('q', '').strip()[:150]
+
+    lectures = visible_lectures(request.user)
+
+    if query:
+
+        lectures = lectures.filter(
+            Q(title__icontains=query) |
+            Q(description__icontains=query) |
+            Q(subject__name__icontains=query)
+        ).order_by('-created_at')
+
+    else:
+
+        lectures = lectures.none()
+
+    paginator = Paginator(lectures, 12)
+
+    page_obj = paginator.get_page(
+        request.GET.get('page')
+    )
+
+    return render(
+        request,
+        'main/search_results.html',
+        {
+            'search_query': query,
+            'page_obj': page_obj,
+            'results_count': paginator.count,
+        }
+    )
