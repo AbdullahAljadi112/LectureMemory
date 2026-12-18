@@ -1,85 +1,449 @@
-
 {% extends 'main/base.html' %}
 
-{% block title %}Edit Profile | LectureMemory{% endblock %}
+{% block title %}My Profile | LectureMemory{% endblock %}
 
 {% block content %}
 
-<h1>Edit Profile</h1>
-
-<p>Update your personal information.</p>
-
-<form method="POST">
-
-    {% csrf_token %}
-
-    {{ form.non_field_errors }}
+<div class="lm-page-head">
 
     <div>
-        <label for="first_name">First Name</label>
 
-        <input type="text"
-               id="first_name"
-               name="first_name"
-               value="{{ form.first_name.value|default_if_none:'' }}"
-               maxlength="150"
-               required>
+        <h1>My Profile</h1>
 
-        {{ form.first_name.errors }}
+        <p>Manage your account and track your learning.</p>
+
     </div>
 
-    <br>
+    <a href="{% url 'accounts:edit_profile' %}"
+       class="btn btn-primary">
 
-    <div>
-        <label for="last_name">Last Name</label>
+        <i class="bi bi-pencil-square me-2"></i>
 
-        <input type="text"
-               id="last_name"
-               name="last_name"
-               value="{{ form.last_name.value|default_if_none:'' }}"
-               maxlength="150"
-               required>
+        Edit Profile
 
-        {{ form.last_name.errors }}
-    </div>
-
-    <br>
-
-    <div>
-        <label for="username">Username</label>
-
-        <input type="text"
-               id="username"
-               name="username"
-               value="{{ form.username.value|default_if_none:'' }}"
-               maxlength="150"
-               required>
-
-        {{ form.username.errors }}
-    </div>
-
-    <br>
-
-    <div>
-        <label for="email">Email</label>
-
-        <input type="email"
-               id="email"
-               name="email"
-               value="{{ form.email.value|default_if_none:'' }}"
-               required>
-
-        {{ form.email.errors }}
-    </div>
-
-    <br>
-
-    <button type="submit">Save Changes</button>
-
-    <a href="{% url 'accounts:profile' %}">
-        Cancel
     </a>
 
-</form>
+</div>
+
+<!-- Profile Header -->
+
+<div class="card mb-4">
+
+    <div class="card-body p-4 d-flex flex-wrap align-items-center gap-4">
+
+        <div class="lm-avatar lm-avatar-lg"
+             id="profile-avatar-preview">
+
+            {% if profile.avatar %}
+
+                <img src="{{ profile.avatar.url }}"
+                     alt="Profile picture">
+
+            {% else %}
+
+                <span>
+                    {{ user.first_name|default:user.username|first|upper }}
+                </span>
+
+            {% endif %}
+
+        </div>
+
+        <div class="flex-grow-1 min-w-0">
+
+            <span class="badge rounded-pill text-bg-primary mb-2">
+
+                {{ current_user_role }}
+
+            </span>
+
+            <h2 class="fs-3 mb-1 text-break">
+
+                {{ user.get_full_name|default:user.username }}
+
+            </h2>
+
+            <p class="text-body-secondary mb-1">
+
+                @{{ user.username }}
+
+            </p>
+
+            <p class="lm-meta mb-3">
+
+                Member since {{ user.date_joined|date:"M Y" }}
+
+            </p>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <form method="POST"
+                      enctype="multipart/form-data"
+                      action="{% url 'accounts:upload_avatar' %}"
+                      class="d-flex flex-wrap gap-2">
+
+                    {% csrf_token %}
+
+                    <input type="file"
+                           name="avatar"
+                           id="avatar-input"
+                           accept="image/jpeg,image/png,image/webp"
+                           class="visually-hidden">
+
+                    <label for="avatar-input"
+                           class="btn btn-outline-primary">
+
+                        <i class="bi bi-camera me-2"></i>
+
+                        Change Photo
+
+                    </label>
+
+                    <button type="submit"
+                            id="avatar-save"
+                            class="btn btn-primary"
+                            hidden>
+
+                        Save Photo
+
+                    </button>
+
+                </form>
+
+                {% if profile.avatar %}
+
+                    <form method="POST"
+                          action="{% url 'accounts:remove_avatar' %}">
+
+                        {% csrf_token %}
+
+                        <button class="btn btn-outline-danger"
+                                type="submit">
+
+                            Remove
+
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Statistics -->
+
+<h2 class="mb-3">Learning Overview</h2>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-6 col-xl-3">
+
+        <div class="card h-100">
+
+            <div class="card-body">
+
+                <span class="lm-icon mb-2">
+
+                    <i class="bi bi-journal-bookmark"></i>
+
+                </span>
+
+                <div class="lm-metric">
+
+                    {{ total_subjects }}
+
+                </div>
+
+                <span class="lm-meta">
+                    Total Subjects
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-6 col-xl-3">
+
+        <div class="card h-100">
+
+            <div class="card-body">
+
+                <span class="lm-icon mb-2">
+
+                    <i class="bi bi-collection-play"></i>
+
+                </span>
+
+                <div class="lm-metric">
+
+                    {{ total_lectures }}
+
+                </div>
+
+                <span class="lm-meta">
+                    Total Lectures
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-6 col-xl-3">
+
+        <div class="card h-100">
+
+            <div class="card-body">
+
+                <span class="lm-icon mb-2">
+
+                    <i class="bi bi-check-circle"></i>
+
+                </span>
+
+                <div class="lm-metric">
+
+                    {{ completed_lectures }}
+
+                </div>
+
+                <span class="lm-meta">
+                    Processed Lectures
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-6 col-xl-3">
+
+        <div class="card h-100">
+
+            <div class="card-body">
+
+                <span class="lm-icon mb-2">
+
+                    <i class="bi bi-patch-check"></i>
+
+                </span>
+
+                <div class="lm-metric">
+
+                    {{ completed_quizzes }}
+
+                </div>
+
+                <span class="lm-meta">
+                    Completed Quizzes
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Progress -->
+
+<div class="card mb-4">
+
+    <div class="card-body p-4">
+
+        <div class="d-flex justify-content-between gap-3 mb-3">
+
+            <div>
+
+                <h2>Learning Progress</h2>
+
+                <p class="lm-meta mb-0">
+
+                    {{ completed_lectures }} of {{ total_lectures }}
+                    lectures processed
+
+                </p>
+
+            </div>
+
+            <strong class="lm-metric">
+
+                {{ completion_rate }}%
+
+            </strong>
+
+        </div>
+
+        <progress value="{{ completion_rate }}"
+                  max="100"
+                  aria-label="Learning progress">
+        </progress>
+
+    </div>
+
+</div>
+
+<!-- Personal Information -->
+
+<div class="row g-3">
+
+    <div class="col-lg-7">
+
+        <div class="card h-100">
+
+            <div class="card-body p-4">
+
+                <h2>Personal Information</h2>
+
+                <dl class="row mb-0 mt-3">
+
+                    <dt class="col-sm-4 text-body-secondary fw-normal">
+                        First name
+                    </dt>
+
+                    <dd class="col-sm-8 text-break">
+                        {{ user.first_name|default:"—" }}
+                    </dd>
+
+                    <dt class="col-sm-4 text-body-secondary fw-normal">
+                        Last name
+                    </dt>
+
+                    <dd class="col-sm-8 text-break">
+                        {{ user.last_name|default:"—" }}
+                    </dd>
+
+                    <dt class="col-sm-4 text-body-secondary fw-normal">
+                        Username
+                    </dt>
+
+                    <dd class="col-sm-8 text-break">
+                        {{ user.username }}
+                    </dd>
+
+                    <dt class="col-sm-4 text-body-secondary fw-normal">
+                        Email
+                    </dt>
+
+                    <dd class="col-sm-8 text-break">
+                        {{ user.email|default:"—" }}
+                    </dd>
+
+                </dl>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Account Security -->
+
+    <div class="col-lg-5">
+
+        <div class="card h-100">
+
+            <div class="card-body p-4">
+
+                <span class="lm-icon mb-3">
+
+                    <i class="bi bi-shield-lock"></i>
+
+                </span>
+
+                <h2>Account Security</h2>
+
+                <p class="text-body-secondary">
+                    Manage your account password.
+                </p>
+
+                <a href="{% url 'accounts:change_password' %}"
+                   class="btn btn-outline-primary">
+
+                    Change Password
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script>
+    const avatarInput = document.getElementById('avatar-input');
+    const avatarPreview = document.getElementById('profile-avatar-preview');
+    const avatarSave = document.getElementById('avatar-save');
+
+    let previewUrl = null;
+
+    avatarInput.addEventListener('change', function () {
+
+        const file = this.files[0];
+
+        if (!file) return;
+
+        const allowedTypes = [
+            'image/jpeg',
+            'image/png',
+            'image/webp'
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+
+            alert('Please select a JPG, PNG or WEBP image.');
+
+            this.value = '';
+
+            return;
+
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+
+            alert('Image size must not exceed 5 MB.');
+
+            this.value = '';
+
+            return;
+
+        }
+
+        if (previewUrl) {
+
+            URL.revokeObjectURL(previewUrl);
+
+        }
+
+        previewUrl = URL.createObjectURL(file);
+
+        const image = document.createElement('img');
+
+        image.src = previewUrl;
+        image.alt = 'Profile picture preview';
+
+        avatarPreview.replaceChildren(image);
+
+        avatarSave.hidden = false;
+
+    });
+</script>
 
 {% endblock %}

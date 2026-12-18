@@ -4,40 +4,83 @@
 
 {% block content %}
 
-<div class="profile-dashboard">
+<div class="lm-page-head">
 
-    <div class="profile-heading">
+    <div>
+
         <h1>My Profile</h1>
-        <p>Manage your account and track your learning journey.</p>
+
+        <p>Manage your account and track your learning.</p>
+
     </div>
 
-    <section class="profile-hero">
+    <a href="{% url 'accounts:edit_profile' %}"
+       class="btn btn-primary">
 
-        <div class="profile-avatar-large" id="profile-avatar-preview">
+        <i class="bi bi-pencil-square me-2"></i>
+
+        Edit Profile
+
+    </a>
+
+</div>
+
+<!-- Profile Header -->
+
+<div class="card mb-4">
+
+    <div class="card-body p-4 d-flex flex-wrap align-items-center gap-4">
+
+        <div class="lm-avatar lm-avatar-lg"
+             id="profile-avatar-preview">
 
             {% if profile.avatar %}
-                <img src="{{ profile.avatar.url }}" alt="Profile picture">
+
+                <img src="{{ profile.avatar.url }}"
+                     alt="Profile picture">
+
             {% else %}
-                <span>{{ user.first_name|default:user.username|first|upper }}</span>
+
+                <span>
+                    {{ user.first_name|default:user.username|first|upper }}
+                </span>
+
             {% endif %}
 
         </div>
 
-        <div class="profile-identity">
+        <div class="flex-grow-1 min-w-0">
 
-            <span class="profile-member-label">{{ current_user_role|upper }} ACCOUNT</span>
+            <span class="badge rounded-pill text-bg-primary mb-2">
 
-            <h2>{{ user.get_full_name|default:user.username }}</h2>
+                {{ current_user_role }}
 
-            <p>@{{ user.username }}</p>
+            </span>
 
-            <p>Member since {{ user.date_joined|date:"M Y" }}</p>
+            <h2 class="fs-3 mb-1 text-break">
 
-            <div class="profile-photo-actions">
+                {{ user.get_full_name|default:user.username }}
+
+            </h2>
+
+            <p class="text-body-secondary mb-1">
+
+                @{{ user.username }}
+
+            </p>
+
+            <p class="lm-meta mb-3">
+
+                Member since {{ user.date_joined|date:"M Y" }}
+
+            </p>
+
+            <div class="d-flex flex-wrap gap-2">
 
                 <form method="POST"
                       enctype="multipart/form-data"
-                      action="{% url 'accounts:upload_avatar' %}">
+                      action="{% url 'accounts:upload_avatar' %}"
+                      class="d-flex flex-wrap gap-2">
 
                     {% csrf_token %}
 
@@ -45,149 +88,298 @@
                            name="avatar"
                            id="avatar-input"
                            accept="image/jpeg,image/png,image/webp"
-                           hidden>
+                           class="visually-hidden">
 
                     <label for="avatar-input"
-                           class="profile-btn profile-btn-primary">
+                           class="btn btn-outline-primary">
+
+                        <i class="bi bi-camera me-2"></i>
+
                         Change Photo
+
                     </label>
 
                     <button type="submit"
                             id="avatar-save"
-                            class="profile-btn profile-btn-primary"
+                            class="btn btn-primary"
                             hidden>
+
                         Save Photo
+
                     </button>
 
                 </form>
 
                 {% if profile.avatar %}
+
                     <form method="POST"
                           action="{% url 'accounts:remove_avatar' %}">
 
                         {% csrf_token %}
 
-                        <button type="submit"
-                                class="profile-btn profile-btn-danger">
+                        <button class="btn btn-outline-danger"
+                                type="submit">
+
                             Remove
+
                         </button>
 
                     </form>
+
                 {% endif %}
 
             </div>
 
         </div>
 
-    </section>
+    </div>
 
-    <h2 class="profile-section-title">Learning Overview</h2>
+</div>
 
-    <section class="profile-stats">
+<!-- Statistics -->
 
-        <div class="profile-stat">
-            <span class="profile-stat-icon">▤</span>
-            <strong>{{ total_subjects }}</strong>
-            <span>Total Subjects</span>
-        </div>
+<h2 class="mb-3">Learning Overview</h2>
 
-        <div class="profile-stat">
-            <span class="profile-stat-icon">▷</span>
-            <strong>{{ total_lectures }}</strong>
-            <span>Total Lectures</span>
-        </div>
+<div class="row g-3 mb-4">
 
-        <div class="profile-stat">
-            <span class="profile-stat-icon">✓</span>
-            <strong>{{ completed_lectures }}</strong>
-            <span>Processed Lectures</span>
-        </div>
+    <div class="col-6 col-xl-3">
 
-        <div class="profile-stat">
-            <span class="profile-stat-icon">✧</span>
-            <strong>{{ completed_quizzes }}</strong>
-            <span>Completed Quizzes</span>
-        </div>
+        <div class="card h-100">
 
-    </section>
+            <div class="card-body">
 
-    <section class="profile-panel">
+                <span class="lm-icon mb-2">
 
-        <div class="profile-panel-heading">
-            <div>
-                <h2>Learning Progress</h2>
-                <p>Track your lecture processing progress.</p>
+                    <i class="bi bi-journal-bookmark"></i>
+
+                </span>
+
+                <div class="lm-metric">
+
+                    {{ total_subjects }}
+
+                </div>
+
+                <span class="lm-meta">
+                    Total Subjects
+                </span>
+
             </div>
 
-            <strong class="profile-percentage">
-                {{ completion_rate }}%
-            </strong>
         </div>
-
-        <progress class="profile-progress"
-                  value="{{ completion_rate }}"
-                  max="100">
-        </progress>
-
-        <p>{{ completed_lectures }} of {{ total_lectures }} lectures processed.</p>
-
-    </section>
-
-    <div class="profile-content-grid">
-
-        <section class="profile-panel">
-
-            <h2>Personal Information</h2>
-
-            <div class="profile-info-row">
-                <span>First Name</span>
-                <strong>{{ user.first_name }}</strong>
-            </div>
-
-            <div class="profile-info-row">
-                <span>Last Name</span>
-                <strong>{{ user.last_name }}</strong>
-            </div>
-
-            <div class="profile-info-row">
-                <span>Username</span>
-                <strong>{{ user.username }}</strong>
-            </div>
-
-            <div class="profile-info-row">
-                <span>Email Address</span>
-                <strong>{{ user.email }}</strong>
-            </div>
-
-            <a href="{% url 'accounts:edit_profile' %}"
-               class="profile-btn profile-btn-primary">
-                Edit Profile
-            </a>
-
-        </section>
-
 
     </div>
 
-    <section class="profile-panel">
+    <div class="col-6 col-xl-3">
 
-        <h2>Account Security</h2>
+        <div class="card h-100">
 
-        <div class="profile-panel-heading">
+            <div class="card-body">
 
-            <div>
-                <strong>Password</strong>
-                <p>Keep your account safe and secure.</p>
+                <span class="lm-icon mb-2">
+
+                    <i class="bi bi-collection-play"></i>
+
+                </span>
+
+                <div class="lm-metric">
+
+                    {{ total_lectures }}
+
+                </div>
+
+                <span class="lm-meta">
+                    Total Lectures
+                </span>
+
             </div>
-
-            <a href="{% url 'accounts:change_password' %}"
-               class="profile-btn">
-                Change Password
-            </a>
 
         </div>
 
-    </section>
+    </div>
+
+    <div class="col-6 col-xl-3">
+
+        <div class="card h-100">
+
+            <div class="card-body">
+
+                <span class="lm-icon mb-2">
+
+                    <i class="bi bi-check-circle"></i>
+
+                </span>
+
+                <div class="lm-metric">
+
+                    {{ completed_lectures }}
+
+                </div>
+
+                <span class="lm-meta">
+                    Processed Lectures
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-6 col-xl-3">
+
+        <div class="card h-100">
+
+            <div class="card-body">
+
+                <span class="lm-icon mb-2">
+
+                    <i class="bi bi-patch-check"></i>
+
+                </span>
+
+                <div class="lm-metric">
+
+                    {{ completed_quizzes }}
+
+                </div>
+
+                <span class="lm-meta">
+                    Completed Quizzes
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Progress -->
+
+<div class="card mb-4">
+
+    <div class="card-body p-4">
+
+        <div class="d-flex justify-content-between gap-3 mb-3">
+
+            <div>
+
+                <h2>Learning Progress</h2>
+
+                <p class="lm-meta mb-0">
+
+                    {{ completed_lectures }} of {{ total_lectures }}
+                    lectures processed
+
+                </p>
+
+            </div>
+
+            <strong class="lm-metric">
+
+                {{ completion_rate }}%
+
+            </strong>
+
+        </div>
+
+        <progress value="{{ completion_rate }}"
+                  max="100"
+                  aria-label="Learning progress">
+        </progress>
+
+    </div>
+
+</div>
+
+<!-- Personal Information -->
+
+<div class="row g-3">
+
+    <div class="col-lg-7">
+
+        <div class="card h-100">
+
+            <div class="card-body p-4">
+
+                <h2>Personal Information</h2>
+
+                <dl class="row mb-0 mt-3">
+
+                    <dt class="col-sm-4 text-body-secondary fw-normal">
+                        First name
+                    </dt>
+
+                    <dd class="col-sm-8 text-break">
+                        {{ user.first_name|default:"—" }}
+                    </dd>
+
+                    <dt class="col-sm-4 text-body-secondary fw-normal">
+                        Last name
+                    </dt>
+
+                    <dd class="col-sm-8 text-break">
+                        {{ user.last_name|default:"—" }}
+                    </dd>
+
+                    <dt class="col-sm-4 text-body-secondary fw-normal">
+                        Username
+                    </dt>
+
+                    <dd class="col-sm-8 text-break">
+                        {{ user.username }}
+                    </dd>
+
+                    <dt class="col-sm-4 text-body-secondary fw-normal">
+                        Email
+                    </dt>
+
+                    <dd class="col-sm-8 text-break">
+                        {{ user.email|default:"—" }}
+                    </dd>
+
+                </dl>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Account Security -->
+
+    <div class="col-lg-5">
+
+        <div class="card h-100">
+
+            <div class="card-body p-4">
+
+                <span class="lm-icon mb-3">
+
+                    <i class="bi bi-shield-lock"></i>
+
+                </span>
+
+                <h2>Account Security</h2>
+
+                <p class="text-body-secondary">
+                    Manage your account password.
+                </p>
+
+                <a href="{% url 'accounts:change_password' %}"
+                   class="btn btn-outline-primary">
+
+                    Change Password
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
 
 </div>
 
@@ -215,19 +407,29 @@
         ];
 
         if (!allowedTypes.includes(file.type)) {
+
             alert('Please select a JPG, PNG or WEBP image.');
+
             this.value = '';
+
             return;
+
         }
 
         if (file.size > 5 * 1024 * 1024) {
+
             alert('Image size must not exceed 5 MB.');
+
             this.value = '';
+
             return;
+
         }
 
         if (previewUrl) {
+
             URL.revokeObjectURL(previewUrl);
+
         }
 
         previewUrl = URL.createObjectURL(file);

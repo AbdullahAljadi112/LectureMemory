@@ -4,28 +4,36 @@
 
 {% block content %}
 
-<div class="permission-denied-page">
+<div class="card lm-empty lm-form-card">
 
-    <div class="permission-denied-card">
+    <div class="card-body p-4 p-lg-5">
 
-        <div class="permission-denied-icon">
-            🔒
-        </div>
+        <span class="lm-icon lm-icon-lg bg-danger-subtle text-danger-emphasis mb-3">
 
-        <span class="permission-denied-code">
-            403
+            <i class="bi bi-shield-lock"></i>
+
         </span>
+
+        <div class="lm-meta">
+
+            403
+
+        </div>
 
         <h1>Access Denied</h1>
 
-        <p>
+        <p class="text-body-secondary">
+
             You do not have permission to access this page.
+
         </p>
 
-        <a href="{% url 'main:home' %}"
-           class="permission-denied-back">
+        <a class="btn btn-primary"
+           href="{% url 'main:home' %}">
 
-            ← Back to Overview
+            <i class="bi bi-arrow-left me-2"></i>
+
+            Back to Overview
 
         </a>
 

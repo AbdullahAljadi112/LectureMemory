@@ -1,49 +1,81 @@
-
 {% extends 'main/base.html' %}
 
 {% block title %}Create AI Quiz | LectureMemory{% endblock %}
 
 {% block content %}
 
-<div class="quiz-page">
+<!-- Header -->
 
-    <h1>🧠 AI Quiz</h1>
+<div class="lm-page-head">
 
-    <p>Generate a quiz from your lecture using AI.</p>
+    <div>
 
-    <form method="POST">
+        <h1>Create AI Quiz</h1>
 
-        {% csrf_token %}
+        <p>Generate a practice quiz from your lecture materials.</p>
 
-        <div>
-            <label for="{{ form.lecture.id_for_label }}">
-                📚 Choose Lecture
-            </label>
+    </div>
 
-            {{ form.lecture }}
+    <a class="btn btn-outline-secondary"
+       href="{% url 'quizzes:quiz_list' %}">
 
-            {{ form.lecture.errors }}
-        </div>
+        <i class="bi bi-arrow-left me-2"></i>
 
-        <div>
-            <label for="{{ form.question_count.id_for_label }}">
-                🔢 Number of Questions
-            </label>
+        My Quizzes
 
-            {{ form.question_count }}
-
-            {{ form.question_count.errors }}
-        </div>
-
-        <button type="submit">
-            ✨ Generate AI Quiz
-        </button>
-
-    </form>
-
-    <a href="{% url 'quizzes:quiz_list' %}">
-        Back to My Quizzes
     </a>
+
+</div>
+
+<!-- Quiz Form -->
+
+<div class="card lm-form-card">
+
+    <div class="card-body p-4">
+
+        <span class="lm-icon lm-icon-lg mb-3">
+
+            <i class="bi bi-patch-question"></i>
+
+        </span>
+
+        <h2>Quiz Settings</h2>
+
+        <p class="text-body-secondary">
+
+            Choose a lecture and the number of questions.
+
+        </p>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {% include 'main/components/form_fields.html' %}
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+
+                <button class="btn btn-primary"
+                        type="submit">
+
+                    <i class="bi bi-stars me-2"></i>
+
+                    Generate AI Quiz
+
+                </button>
+
+                <a class="btn btn-outline-secondary"
+                   href="{% url 'quizzes:quiz_list' %}">
+
+                    Cancel
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
 
 </div>
 

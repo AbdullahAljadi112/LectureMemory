@@ -1,19 +1,26 @@
 {% load static %}
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en"
-      data-theme="{% if request.COOKIES.lecturememory_theme == 'light' %}light{% else %}dark{% endif %}">
+      data-theme="{% if request.COOKIES.lecturememory_theme == 'light' %}light{% else %}dark{% endif %}"
+      data-bs-theme="{% if request.COOKIES.lecturememory_theme == 'light' %}light{% else %}dark{% endif %}">
 
 <head>
 
     <meta charset="UTF-8">
 
     <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+          content="width=device-width, initial-scale=1">
 
     <meta name="theme-color"
-          content="{% if request.COOKIES.lecturememory_theme == 'light' %}#f5f3ff{% else %}#090e1a{% endif %}">
+          content="{% if request.COOKIES.lecturememory_theme == 'light' %}#f8fafc{% else %}#0f172a{% endif %}">
 
     <title>{% block title %}LectureMemory{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{% static 'main/vendor/bootstrap/bootstrap.min.css' %}">
+
+    <link rel="stylesheet"
+          href="{% static 'main/vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
 
     <link rel="stylesheet"
           href="{% static 'main/css/style.css' %}">
@@ -24,409 +31,309 @@
 
 <body>
 
-<div class="app-shell">
+<a class="visually-hidden-focusable position-absolute top-0 start-0 p-3 bg-body"
+   href="#main-content">
+
+    Skip to content
+
+</a>
+
+<div class="lm-layout">
 
     <!-- Sidebar -->
 
-    <aside class="app-sidebar">
+    <aside class="offcanvas-lg offcanvas-start lm-sidebar"
+           id="mainSidebar"
+           tabindex="-1"
+           aria-labelledby="sidebarTitle">
 
         <!-- Brand -->
 
-        <a href="{% url 'main:home' %}" class="brand">
+        <div class="lm-brand-area d-flex align-items-center gap-2">
 
-            <span class="brand-mark">
-
-                <video autoplay muted loop playsinline>
-
-                    <source src="{% static 'main/videos/lecturememory_logo.mp4.mp4' %}"
-                            type="video/mp4">
-
-                </video>
-
-            </span>
-
-            <span class="brand-copy">
-
-                <strong>Lecture<span>Memory</span></strong>
-
-                <small>INTELLIGENT LEARNING</small>
-
-            </span>
-
-        </a>
-
-
-        <!-- Workspace Navigation -->
-
-        <div class="sidebar-caption">WORKSPACE</div>
-
-        <nav class="sidebar-nav">
-
-            <!-- Overview -->
-
-            <a class="sidebar-link{% if request.resolver_match.app_name == 'main' %} is-active{% endif %}"
+            <a class="lm-brand d-flex align-items-center gap-3"
                href="{% url 'main:home' %}">
 
-                <span class="nav-icon">&#8962;</span>
+                <span class="lm-logo">
 
-                Overview
+                    <video autoplay muted loop playsinline
+                           aria-hidden="true">
+
+                        <source src="{% static 'main/videos/lecturememory_logo.mp4.mp4' %}"
+                                type="video/mp4">
+
+                    </video>
+
+                </span>
+
+                <span id="sidebarTitle">
+
+                    <strong>Lecture<span>Memory</span></strong>
+
+                    <small>Learning Workspace</small>
+
+                </span>
 
             </a>
 
-            {% if user.is_authenticated %}
-
-                <!-- My Subjects -->
-
-                <a class="sidebar-link{% if request.resolver_match.app_name == 'subjects' %} is-active{% endif %}"
-                   href="{% url 'subjects:subject_list' %}">
-
-                    <span class="nav-icon">&#9636;</span>
-
-                    My Subjects
-
-                </a>
-
-
-                <!-- Lectures Dropdown -->
-
-                <details class="sidebar-group"
-                         {% if request.resolver_match.app_name == 'lectures' %}open{% endif %}>
-
-                    <summary class="sidebar-link sidebar-group-toggle">
-
-                        <span class="nav-icon">&#9655;</span>
-
-                        <span>Lectures</span>
-
-                        <span class="sidebar-chevron">&#8250;</span>
-
-                    </summary>
-
-                    <div class="sidebar-subnav">
-
-                        <!-- My Lectures -->
-
-                        <a class="sidebar-link{% if request.resolver_match.url_name == 'lecture_list' or request.resolver_match.url_name == 'edit_lecture' or request.resolver_match.url_name == 'delete_lecture' or request.resolver_match.url_name == 'lecture_detail' and can_manage %} is-active{% endif %}"
-                           href="{% url 'lectures:lecture_list' %}">
-
-                            <span class="nav-icon">&#9655;</span>
-
-                            My Lectures
-
-                        </a>
-
-
-                        <!-- Upload Lecture -->
-
-                        <a class="sidebar-link{% if request.resolver_match.url_name == 'create_lecture' %} is-active{% endif %}"
-                           href="{% url 'lectures:create_lecture' %}">
-
-                            <span class="nav-icon">&#65291;</span>
-
-                            Upload Lecture
-
-                        </a>
-
-
-                        <!-- Public Lectures -->
-
-                        <a class="sidebar-link{% if request.resolver_match.url_name == 'public_lectures' or request.resolver_match.url_name == 'lecture_detail' and not can_manage and lecture.publication_status == 'published' %} is-active{% endif %}"
-                           href="{% url 'lectures:public_lectures' %}">
-
-                            <span class="nav-icon">&#9678;</span>
-
-                            Public Lectures
-
-                        </a>
-
-
-                        <!-- Student Requests -->
-
-                        {% if current_user_role == 'Student' %}
-
-                            <a class="sidebar-link{% if request.resolver_match.url_name == 'my_requests' %} is-active{% endif %}"
-                               href="{% url 'lectures:my_requests' %}">
-
-                                <span class="nav-icon">&#9783;</span>
-
-                                My Requests
-
-                            </a>
-
-                        {% endif %}
-
-
-                        <!-- Teacher and Admin Requests -->
-
-                        {% if can_review_publications %}
-
-                            <a class="sidebar-link{% if request.resolver_match.url_name == 'publication_requests' or request.resolver_match.url_name == 'lecture_detail' and can_review and not can_manage %} is-active{% endif %}"
-                               href="{% url 'lectures:publication_requests' %}">
-
-                                <span class="nav-icon">&#9745;</span>
-
-                                Publication Requests
-
-                            </a>
-
-                        {% endif %}
-
-                    </div>
-
-                </details>
-
-
-                <!-- AI Dropdown -->
-
-                <details class="sidebar-group"
-                         {% if request.resolver_match.app_name == 'processing' or request.resolver_match.app_name == 'quizzes' %}open{% endif %}>
-
-                    <summary class="sidebar-link sidebar-group-toggle">
-
-                        <span class="nav-icon">&#10023;</span>
-
-                        <span>AI</span>
-
-                        <span class="sidebar-chevron">&#8250;</span>
-
-                    </summary>
-
-                    <div class="sidebar-subnav">
-
-                        <!-- AI Processing -->
-
-                        <a class="sidebar-link{% if request.resolver_match.app_name == 'processing' %} is-active{% endif %}"
-                           href="{% url 'processing:processing_list' %}">
-
-                            <span class="nav-icon">&#10023;</span>
-
-                            AI Processing
-
-                        </a>
-
-
-                        <!-- AI Quiz -->
-
-                        <a class="sidebar-link{% if request.resolver_match.app_name == 'quizzes' %} is-active{% endif %}"
-                           href="{% url 'quizzes:quiz_list' %}">
-
-                            <span class="nav-icon">&#9636;</span>
-
-                            AI Quiz
-
-                        </a>
-
-                    </div>
-
-                </details>
-
-            {% endif %}
-
-        </nav>
-
-
-        <!-- Account Navigation -->
-
-        <div class="sidebar-bottom">
-
-            <div class="sidebar-caption">ACCOUNT</div>
-
-            {% if user.is_authenticated %}
-
-                <!-- My Profile -->
-
-                <a class="sidebar-link{% if request.resolver_match.url_name == 'profile' %} is-active{% endif %}"
-                   href="{% url 'accounts:profile' %}">
-
-                    <span class="nav-icon">&#9678;</span>
-
-                    My Profile
-
-                </a>
-
-
-                <!-- User Management: Admin Only -->
-
-                {% if user.is_superuser and user.is_active %}
-
-                    <a class="sidebar-link{% if request.resolver_match.url_name == 'user_management' %} is-active{% endif %}"
-                       href="{% url 'accounts:user_management' %}">
-
-                        <span class="nav-icon">&#9817;</span>
-
-                        User Management
-
-                    </a>
-
-                {% endif %}
-
-
-                <!-- Django Admin -->
-
-                {% if user.is_staff %}
-
-                    <a class="sidebar-link"
-                       href="{% url 'admin:index' %}">
-
-                        <span class="nav-icon">&#9881;</span>
-
-                        Admin
-
-                    </a>
-
-                {% endif %}
-
-
-                <!-- Logout -->
-
-                <form method="POST"
-                      action="{% url 'accounts:logout' %}"
-                      class="logout-form">
-
-                    {% csrf_token %}
-
-                    <button type="submit"
-                            class="sidebar-link sidebar-button">
-
-                        <span class="nav-icon">&#8599;</span>
-
-                        Log out
-
-                    </button>
-
-                </form>
-
-            {% else %}
-
-                <!-- Login -->
-
-                <a class="sidebar-link"
-                   href="{% url 'accounts:login' %}">
-
-                    <span class="nav-icon">&#8618;</span>
-
-                    Login
-
-                </a>
-
-
-                <!-- Register -->
-
-                <a class="sidebar-link"
-                   href="{% url 'accounts:register' %}">
-
-                    <span class="nav-icon">&#65291;</span>
-
-                    Register
-
-                </a>
-
-            {% endif %}
+            <button class="btn-close d-lg-none ms-auto"
+                    type="button"
+                    data-bs-dismiss="offcanvas"
+                    data-bs-target="#mainSidebar"
+                    aria-label="Close menu">
+            </button>
 
         </div>
 
+        <div class="offcanvas-body">
 
-        <!-- Sidebar Footer -->
+            {% with app=request.resolver_match.app_name page=request.resolver_match.url_name %}
 
-        <div class="sidebar-brand-footer">
-
-            <span class="brand-mark brand-mark-small">
-                L
-            </span>
-
-            <span>Powered by intelligent learning</span>
-
-        </div>
-
-    </aside>
-
-
-    <!-- Main Application -->
-
-    <div class="app-main">
-
-        <!-- Topbar -->
-
-        <header class="topbar">
-
-            <div class="topbar-intro">
-
-                <span class="topbar-greeting">
-
-                    {% if user.is_authenticated %}
-
-                        Welcome back,
-                        {{ user.first_name|default:user.username }}
-
-                    {% else %}
-
-                        Welcome to LectureMemory
-
-                    {% endif %}
-
-                </span>
-
-                <span class="topbar-context">
-
-                    Your intelligent learning workspace.
-
-                </span>
-
+            <div class="lm-nav-caption">
+                Workspace
             </div>
 
+            <nav class="nav nav-pills flex-column gap-1"
+                 aria-label="Workspace">
 
-            <!-- Topbar Actions -->
+                <a class="nav-link{% if page == 'home' %} active{% endif %}"
+                   href="{% url 'main:home' %}">
 
-            <div class="topbar-actions">
+                    <i class="bi bi-grid-1x2"></i>
+
+                    Overview
+
+                </a>
 
                 {% if user.is_authenticated %}
 
-                    <!-- Search -->
+                    <a class="nav-link{% if app == 'subjects' %} active{% endif %}"
+                       href="{% url 'subjects:subject_list' %}">
 
-                   <form class="topbar-search"
-      method="GET"
-      role="search"
-      action="{% url 'main:search_lectures' %}">
+                        <i class="bi bi-journal-bookmark"></i>
 
-    <button type="submit"
-            class="topbar-search-btn"
-            aria-label="Search lectures">
-        &#8981;
-    </button>
+                        My Subjects
 
-    <input type="search"
-           name="q"
-           list="lecture-suggestions"
-           value="{{ search_query|default:'' }}"
-           placeholder="Search lectures..."
-           aria-label="Search lectures"
-           maxlength="150"
-           required>
+                    </a>
 
-    <datalist id="lecture-suggestions">
+                    <!-- Lectures Menu -->
 
-        {% for title in lecture_suggestions %}
+                    <details class="lm-nav-group"
+                             {% if app == 'lectures' or page == 'search_lectures' %}open{% endif %}>
 
-            <option value="{{ title }}"></option>
+                        <summary class="nav-link">
 
-        {% endfor %}
+                            <i class="bi bi-collection-play"></i>
 
-    </datalist>
+                            Lectures
 
-</form>
+                            <i class="bi bi-chevron-down lm-chevron ms-auto"></i>
 
+                        </summary>
 
-                    <!-- Profile Picture -->
+                        <div class="lm-subnav">
 
-                    <a href="{% url 'accounts:profile' %}"
-                       class="avatar"
-                       title="My Profile"
-                       aria-label="My Profile">
+                            <a class="nav-link{% if page == 'lecture_list' or page == 'edit_lecture' or page == 'delete_lecture' or page == 'lecture_detail' and can_manage %} active{% endif %}"
+                               href="{% url 'lectures:lecture_list' %}">
+
+                                <i class="bi bi-play-circle"></i>
+
+                                My Lectures
+
+                            </a>
+
+                            <a class="nav-link{% if page == 'create_lecture' %} active{% endif %}"
+                               href="{% url 'lectures:create_lecture' %}">
+
+                                <i class="bi bi-cloud-upload"></i>
+
+                                Upload Lecture
+
+                            </a>
+
+                            <a class="nav-link{% if page == 'public_lectures' or page == 'lecture_detail' and not can_manage and lecture.publication_status == 'published' %} active{% endif %}"
+                               href="{% url 'lectures:public_lectures' %}">
+
+                                <i class="bi bi-globe2"></i>
+
+                                Public Lectures
+
+                            </a>
+
+                            {% if current_user_role == 'Student' %}
+
+                                <a class="nav-link{% if page == 'my_requests' %} active{% endif %}"
+                                   href="{% url 'lectures:my_requests' %}">
+
+                                    <i class="bi bi-send"></i>
+
+                                    My Requests
+
+                                </a>
+
+                            {% endif %}
+
+                            {% if can_review_publications %}
+
+                                <a class="nav-link{% if page == 'publication_requests' or page == 'lecture_detail' and can_review and not can_manage %} active{% endif %}"
+                                   href="{% url 'lectures:publication_requests' %}">
+
+                                    <i class="bi bi-clipboard-check"></i>
+
+                                    Publication Requests
+
+                                </a>
+
+                            {% endif %}
+
+                        </div>
+
+                    </details>
+
+                    <!-- AI Menu -->
+
+                    <details class="lm-nav-group"
+                             {% if app == 'processing' or app == 'quizzes' %}open{% endif %}>
+
+                        <summary class="nav-link">
+
+                            <i class="bi bi-stars"></i>
+
+                            AI Tools
+
+                            <i class="bi bi-chevron-down lm-chevron ms-auto"></i>
+
+                        </summary>
+
+                        <div class="lm-subnav">
+
+                            <a class="nav-link{% if app == 'processing' %} active{% endif %}"
+                               href="{% url 'processing:processing_list' %}">
+
+                                <i class="bi bi-cpu"></i>
+
+                                AI Processing
+
+                            </a>
+
+                            <a class="nav-link{% if app == 'quizzes' %} active{% endif %}"
+                               href="{% url 'quizzes:quiz_list' %}">
+
+                                <i class="bi bi-patch-question"></i>
+
+                                AI Quizzes
+
+                            </a>
+
+                        </div>
+
+                    </details>
+
+                {% endif %}
+
+            </nav>
+
+            <!-- Account Menu -->
+
+            <div class="lm-nav-caption mt-4">
+                Account
+            </div>
+
+            <nav class="nav nav-pills flex-column gap-1"
+                 aria-label="Account">
+
+                {% if user.is_authenticated %}
+
+                    <a class="nav-link{% if page == 'profile' or page == 'edit_profile' or page == 'change_password' %} active{% endif %}"
+                       href="{% url 'accounts:profile' %}">
+
+                        <i class="bi bi-person-circle"></i>
+
+                        My Profile
+
+                    </a>
+
+                    {% if user.is_superuser and user.is_active %}
+
+                        <a class="nav-link{% if page == 'user_management' %} active{% endif %}"
+                           href="{% url 'accounts:user_management' %}">
+
+                            <i class="bi bi-people"></i>
+
+                            User Management
+
+                        </a>
+
+                    {% endif %}
+
+                    {% if user.is_staff %}
+
+                        <a class="nav-link"
+                           href="{% url 'admin:index' %}">
+
+                            <i class="bi bi-gear"></i>
+
+                            Administration
+
+                        </a>
+
+                    {% endif %}
+
+                    <form method="POST"
+                          action="{% url 'accounts:logout' %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="nav-link lm-logout w-100">
+
+                            <i class="bi bi-box-arrow-right"></i>
+
+                            Log out
+
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <a class="nav-link{% if page == 'login' %} active{% endif %}"
+                       href="{% url 'accounts:login' %}">
+
+                        <i class="bi bi-box-arrow-in-right"></i>
+
+                        Login
+
+                    </a>
+
+                    <a class="nav-link{% if page == 'register' %} active{% endif %}"
+                       href="{% url 'accounts:register' %}">
+
+                        <i class="bi bi-person-plus"></i>
+
+                        Register
+
+                    </a>
+
+                {% endif %}
+
+            </nav>
+
+            {% endwith %}
+
+            <!-- Sidebar User -->
+
+            {% if user.is_authenticated %}
+
+                <a class="lm-sidebar-account mt-auto d-flex align-items-center gap-3"
+                   href="{% url 'accounts:profile' %}">
+
+                    <span class="lm-avatar">
 
                         {% if user.profile.avatar %}
 
                             <img src="{{ user.profile.avatar.url }}"
-                                 alt="Profile picture">
+                                 alt="">
 
                         {% else %}
 
@@ -434,12 +341,134 @@
 
                         {% endif %}
 
-                    </a>
+                    </span>
+
+                    <span class="overflow-hidden">
+
+                        <strong class="d-block text-truncate">
+
+                            {{ user.first_name|default:user.username }}
+
+                        </strong>
+
+                        <small class="text-body-secondary">
+
+                            {{ current_user_role }}
+
+                        </small>
+
+                    </span>
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </aside>
+
+    <!-- Main Application -->
+
+    <div class="lm-main d-flex flex-column">
+
+        <header class="lm-topbar">
+
+            <div class="d-flex align-items-center gap-3 min-w-0">
+
+                <button type="button"
+                        class="btn lm-icon-btn d-lg-none"
+                        data-bs-toggle="offcanvas"
+                        data-bs-target="#mainSidebar"
+                        aria-controls="mainSidebar"
+                        aria-label="Open menu">
+
+                    <i class="bi bi-list fs-4"></i>
+
+                </button>
+
+                <div class="lm-greeting min-w-0">
+
+                    <strong>
+
+                        {% if user.is_authenticated %}
+
+                            Welcome, {{ user.first_name|default:user.username }}
+
+                        {% else %}
+
+                            Welcome to LectureMemory
+
+                        {% endif %}
+
+                    </strong>
+
+                    <small class="d-block text-body-secondary">
+
+                        {% if user.is_authenticated %}
+
+                            {{ current_user_role }} workspace
+
+                        {% else %}
+
+                            Your learning workspace
+
+                        {% endif %}
+
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div class="lm-topbar-actions d-flex align-items-center gap-2">
+
+                {% if user.is_authenticated %}
+
+                    <!-- Search -->
+
+                    <form method="GET"
+                          action="{% url 'main:search_lectures' %}"
+                          role="search"
+                          class="lm-search">
+
+                        <div class="input-group">
+
+                            <button type="submit"
+                                    class="btn lm-search-btn"
+                                    aria-label="Search">
+
+                                <i class="bi bi-search"></i>
+
+                            </button>
+
+                            <input type="search"
+                                   name="q"
+                                   class="form-control"
+                                   list="lecture-suggestions"
+                                   value="{{ search_query|default:'' }}"
+                                   placeholder="Search lectures..."
+                                   aria-label="Search lectures"
+                                   maxlength="150"
+                                   required>
+
+                        </div>
+
+                        <datalist id="lecture-suggestions">
+
+                            {% for title in lecture_suggestions %}
+
+                                <option value="{{ title }}"></option>
+
+                            {% endfor %}
+
+                        </datalist>
+
+                    </form>
 
                 {% else %}
 
                     <a href="{% url 'accounts:login' %}"
-                       class="button button-secondary">
+                       class="btn btn-primary">
 
                         Login
 
@@ -447,12 +476,11 @@
 
                 {% endif %}
 
-
                 <!-- Theme Switcher -->
 
                 <form method="POST"
                       action="{% url 'main:toggle_theme' %}"
-                      class="theme-form">
+                      class="m-0">
 
                     {% csrf_token %}
 
@@ -463,22 +491,22 @@
                     {% if request.COOKIES.lecturememory_theme == 'light' %}
 
                         <button type="submit"
-                                class="theme-toggle"
-                                title="Switch to Dark Mode"
-                                aria-label="Switch to Dark Mode">
+                                class="btn lm-icon-btn"
+                                title="Dark mode"
+                                aria-label="Switch to dark mode">
 
-                            &#9789;
+                            <i class="bi bi-moon-stars"></i>
 
                         </button>
 
                     {% else %}
 
                         <button type="submit"
-                                class="theme-toggle"
-                                title="Switch to Light Mode"
-                                aria-label="Switch to Light Mode">
+                                class="btn lm-icon-btn"
+                                title="Light mode"
+                                aria-label="Switch to light mode">
 
-                            &#9728;
+                            <i class="bi bi-sun"></i>
 
                         </button>
 
@@ -486,46 +514,75 @@
 
                 </form>
 
+                <!-- Profile Avatar -->
+
+                {% if user.is_authenticated %}
+
+                    <a class="lm-avatar"
+                       href="{% url 'accounts:profile' %}"
+                       aria-label="My profile">
+
+                        {% if user.profile.avatar %}
+
+                            <img src="{{ user.profile.avatar.url }}"
+                                 alt="">
+
+                        {% else %}
+
+                            {{ user.first_name|default:user.username|first|upper }}
+
+                        {% endif %}
+
+                    </a>
+
+                {% endif %}
+
             </div>
 
         </header>
 
-
-        <!-- Django Messages -->
+        <!-- Messages -->
 
         {% if messages %}
 
-            <section class="message-stack" aria-live="polite">
+            <div class="px-3 px-lg-4 pt-3"
+                 aria-live="polite">
 
                 {% for message in messages %}
 
-                    <div class="app-message app-message--{{ message.tags|default:'info' }}">
+                    <div class="alert alert-{% if message.level == 40 %}danger{% elif message.level == 30 %}warning{% elif message.level == 25 %}success{% else %}info{% endif %} alert-dismissible fade show"
+                         role="alert">
 
                         {{ message }}
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert"
+                                aria-label="Close">
+                        </button>
 
                     </div>
 
                 {% endfor %}
 
-            </section>
+            </div>
 
         {% endif %}
 
-
         <!-- Page Content -->
 
-        <main class="page-main">
+        <main id="main-content"
+              class="page-main container-fluid flex-grow-1">
 
             {% block content %}{% endblock %}
 
         </main>
 
-
         <!-- Footer -->
 
-        <footer class="app-footer">
+        <footer class="lm-footer d-flex justify-content-between flex-wrap gap-2">
 
-            <span>&copy; 2026 LectureMemory</span>
+            <span>&copy; {% now "Y" %} LectureMemory</span>
 
             <span>Learn smarter. Remember more.</span>
 
@@ -535,7 +592,8 @@
 
 </div>
 
-{% block extra_js %}{% endblock %}
+<script src="{% static 'main/vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
 
+{% block extra_js %}{% endblock %}
 </body>
 </html>

@@ -1,123 +1,100 @@
-
 {% extends 'main/base.html' %}
 
 {% block title %}Register | LectureMemory{% endblock %}
 
 {% block content %}
 
-<h1>Create Your Account</h1>
+<div class="card lm-form-card">
 
-<p>Join LectureMemory and make your lectures smarter.</p>
+    <div class="card-body p-4 p-lg-5">
 
-<form method="POST">
+        <div class="text-center mb-4">
 
-    {% csrf_token %}
+            <span class="lm-icon lm-icon-lg mb-3">
+                <i class="bi bi-person-plus"></i>
+            </span>
 
-    <div>
-        <label for="id_first_name">First Name</label>
-        <input
-            type="text"
-            name="first_name"
-            id="id_first_name"
-            value="{{ form.first_name.value|default:'' }}"
-            placeholder="Enter your first name"
-            required
-        >
-        {% for error in form.first_name.errors %}
-            <p>{{ error }}</p>
-        {% endfor %}
+            <h1>Create your account</h1>
+
+            <p class="text-body-secondary">
+                Start your personal learning workspace.
+            </p>
+
+        </div>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+
+            {% endif %}
+
+            <div class="row">
+
+                <div class="col-sm-6">
+
+                    {% include 'main/components/field.html' with field=form.first_name only %}
+
+                </div>
+
+                <div class="col-sm-6">
+
+                    {% include 'main/components/field.html' with field=form.last_name only %}
+
+                </div>
+
+                <div class="col-sm-6">
+
+                    {% include 'main/components/field.html' with field=form.email only %}
+
+                </div>
+
+                <div class="col-sm-6">
+
+                    {% include 'main/components/field.html' with field=form.username only %}
+
+                </div>
+
+                <div class="col-sm-6">
+
+                    {% include 'main/components/field.html' with field=form.password only %}
+
+                </div>
+
+                <div class="col-sm-6">
+
+                    {% include 'main/components/field.html' with field=form.confirm_password only %}
+
+                </div>
+
+            </div>
+
+            <button class="btn btn-primary w-100"
+                    type="submit">
+
+                Create Account
+
+            </button>
+
+        </form>
+
+        <p class="mt-4 mb-0 text-center text-body-secondary">
+
+            Already have an account?
+
+            <a href="{% url 'accounts:login' %}">
+                Login
+            </a>
+
+        </p>
+
     </div>
 
-    <div>
-        <label for="id_last_name">Last Name</label>
-        <input
-            type="text"
-            name="last_name"
-            id="id_last_name"
-            value="{{ form.last_name.value|default:'' }}"
-            placeholder="Enter your last name"
-            required
-        >
-        {% for error in form.last_name.errors %}
-            <p>{{ error }}</p>
-        {% endfor %}
-    </div>
-
-    <div>
-        <label for="id_email">Email</label>
-        <input
-            type="email"
-            name="email"
-            id="id_email"
-            value="{{ form.email.value|default:'' }}"
-            placeholder="Enter your email"
-            required
-        >
-        {% for error in form.email.errors %}
-            <p>{{ error }}</p>
-        {% endfor %}
-    </div>
-
-    <div>
-        <label for="id_username">Username</label>
-        <input
-            type="text"
-            name="username"
-            id="id_username"
-            value="{{ form.username.value|default:'' }}"
-            placeholder="Choose a username"
-            required
-        >
-        {% for error in form.username.errors %}
-            <p>{{ error }}</p>
-        {% endfor %}
-    </div>
-
-    <div>
-        <label for="id_password">Password</label>
-        <input
-            type="password"
-            name="password"
-            id="id_password"
-            placeholder="Create a password"
-            required
-        >
-        {% for error in form.password.errors %}
-            <p>{{ error }}</p>
-        {% endfor %}
-    </div>
-
-    <div>
-        <label for="id_confirm_password">Confirm Password</label>
-        <input
-            type="password"
-            name="confirm_password"
-            id="id_confirm_password"
-            placeholder="Confirm your password"
-            required
-        >
-        {% for error in form.confirm_password.errors %}
-            <p>{{ error }}</p>
-        {% endfor %}
-    </div>
-
-    {% if form.non_field_errors %}
-        {% for error in form.non_field_errors %}
-            <p>{{ error }}</p>
-        {% endfor %}
-    {% endif %}
-
-    <button type="submit">
-        Create Account
-    </button>
-
-</form>
-
-<p>
-    Already have an account?
-    <a href="{% url 'accounts:login' %}">
-        Login
-    </a>
-</p>
+</div>
 
 {% endblock %}

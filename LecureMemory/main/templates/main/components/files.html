@@ -1,0 +1,37 @@
+<div class="d-flex flex-wrap gap-2">
+
+    {% if lecture.pdf_file %}
+
+        <span class="badge text-body border bg-body-secondary">
+
+            <i class="bi bi-file-earmark-pdf me-1"></i>
+
+            PDF
+
+        </span>
+
+    {% endif %}
+
+    {% if lecture.video_file %}
+
+        <span class="badge text-body border bg-body-secondary">
+
+            <i class="bi bi-camera-video me-1"></i>
+
+            Video
+
+        </span>
+
+    {% endif %}
+
+    {% if not lecture.pdf_file and not lecture.video_file %}
+
+        <span class="lm-meta">
+
+            No files
+
+        </span>
+
+    {% endif %}
+
+</div>

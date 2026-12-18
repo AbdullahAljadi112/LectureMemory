@@ -1,135 +1,160 @@
-
 {% extends 'main/base.html' %}
 
 {% block title %}My Subjects | LectureMemory{% endblock %}
 
 {% block content %}
 
-<div class="subjects-page">
+<!-- Page Header -->
 
-    <!-- Header -->
-    <section class="subjects-header">
+<div class="lm-page-head">
 
-        <div>
-            <p class="eyebrow">YOUR LEARNING LIBRARY</p>
-            <h1>My Subjects</h1>
-            <p>Organize your courses and keep your knowledge in one place.</p>
-        </div>
+    <div>
 
-        <a href="{% url 'subjects:subject_create' %}"
-           class="button button-primary">
-            <span>＋</span> Add New Subject
-        </a>
+        <h1>My Subjects</h1>
 
-    </section>
+        <p>Organize your courses and lecture collections.</p>
 
-    <!-- Subject Summary -->
-    <section class="subjects-summary">
+    </div>
 
-        <div class="subjects-summary-icon">▤</div>
+    <a href="{% url 'subjects:subject_create' %}"
+       class="btn btn-primary">
 
-        <div>
-            <span>Total Subjects</span>
-            <strong>{{ subjects|length }}</strong>
-        </div>
+        <i class="bi bi-plus-lg me-2"></i>
 
-        <div class="subjects-summary-decoration">✦</div>
+        Add Subject
 
-    </section>
+    </a>
 
-    <!-- Subjects Grid -->
-    <section class="subjects-grid">
+</div>
 
-        {% for subject in subjects %}
+<!-- Subjects Count -->
 
-            <article class="subject-card">
+<div class="d-flex align-items-center gap-2 mb-3">
 
-                <div class="subject-card-top">
+    <span class="badge bg-body-secondary text-body border">
 
-                    <div class="subject-card-icon">
-                        ✦
+        {{ subjects|length }} subjects
+
+    </span>
+
+</div>
+
+<!-- Subjects Grid -->
+
+<div class="row g-3">
+
+    {% for subject in subjects %}
+
+        <div class="col-sm-6 col-xl-4">
+
+            <article class="card h-100">
+
+                <div class="card-body d-flex flex-column">
+
+                    <div class="d-flex justify-content-between gap-2 align-items-start mb-3">
+
+                        <span class="lm-icon">
+
+                            <i class="bi bi-journal-bookmark"></i>
+
+                        </span>
+
+                        <span class="lm-meta">
+
+                            {{ subject.lectures.count }}
+                            lecture{{ subject.lectures.count|pluralize }}
+
+                        </span>
+
                     </div>
 
-                    <span class="subject-card-number">
-                        {{ forloop.counter|stringformat:"02d" }}
+                    <h2 dir="auto" class="text-break">
+
+                        {{ subject.name }}
+
+                    </h2>
+
+                    <p dir="auto"
+                       class="text-body-secondary flex-grow-1">
+
+                        {{ subject.description|default:"No description has been added yet."|truncatechars:150 }}
+
+                    </p>
+
+                    <span class="lm-meta">
+
+                        Created {{ subject.created_at|date:"M j, Y" }}
+
                     </span>
 
                 </div>
 
-               <!-- Subject Information -->
-<div class="subject-card-content">
+                <!-- Subject Actions -->
 
-    <h2 class="subject-card-title" title="{{ subject.name }}">
-        {{ subject.name }}
-    </h2>
+                <div class="card-footer d-flex flex-wrap gap-2">
 
-    <p class="subject-card-description">
-        {% if subject.description %}
-            {{ subject.description|truncatechars:150 }}
-        {% else %}
-            No description has been added yet.
-        {% endif %}
-    </p>
+                    <a href="{% url 'subjects:subject_update' subject.pk %}"
+                       class="btn btn-sm btn-outline-primary">
 
-    <!-- Lecture Count -->
-    {% with lecture_count=subject.lectures.count %}
-        <div class="subject-card-stats">
-            <span class="subject-lecture-count">
-                <span aria-hidden="true">&#9655;</span>
-                {{ lecture_count }} Lecture{{ lecture_count|pluralize }}
-            </span>
-        </div>
-    {% endwith %}
+                        <i class="bi bi-pencil me-1"></i>
 
-</div>
+                        Edit
 
-                <div class="subject-card-footer">
+                    </a>
 
-                    <span class="subject-card-date">
-                        Created {{ subject.created_at|date:"M j, Y" }}
-                    </span>
+                    <a href="{% url 'subjects:subject_delete' subject.pk %}"
+                       class="btn btn-sm btn-outline-danger">
 
-                    <div class="subject-card-actions">
+                        <i class="bi bi-trash me-1"></i>
 
-                        <a href="{% url 'subjects:subject_update' subject.pk %}"
-                           class="subject-action edit-action">
-                            Edit
-                        </a>
+                        Delete
 
-                        <a href="{% url 'subjects:subject_delete' subject.pk %}"
-                           class="subject-action delete-action">
-                            Delete
-                        </a>
-
-                    </div>
+                    </a>
 
                 </div>
 
             </article>
 
-        {% empty %}
+        </div>
 
-            <div class="subjects-empty">
+    {% empty %}
 
-                <div class="subjects-empty-icon">✧</div>
+        <!-- Empty State -->
 
-                <h2>Your learning journey starts here</h2>
+        <div class="col-12">
 
-                <p>
-                    You haven't created any subjects yet.
-                    Create your first subject to organize your lectures.
-                </p>
+            <div class="card lm-empty">
 
-                <a href="{% url 'subjects:subject_create' %}"
-                   class="button button-primary">
-                    ＋ Create Your First Subject
-                </a>
+                <div class="card-body p-5">
+
+                    <span class="lm-icon lm-icon-lg mb-3">
+
+                        <i class="bi bi-journal-plus"></i>
+
+                    </span>
+
+                    <h2>No Subjects Yet</h2>
+
+                    <p class="text-body-secondary">
+
+                        Create a subject to organize your lectures.
+
+                    </p>
+
+                    <a href="{% url 'subjects:subject_create' %}"
+                       class="btn btn-primary">
+
+                        Create Subject
+
+                    </a>
+
+                </div>
 
             </div>
 
-        {% endfor %}
+        </div>
 
-    </section>
+    {% endfor %}
 
 </div>
 

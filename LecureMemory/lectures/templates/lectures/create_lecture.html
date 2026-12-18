@@ -1,259 +1,178 @@
-
 {% extends 'main/base.html' %}
 
 {% block title %}Upload Lecture | LectureMemory{% endblock %}
 
 {% block content %}
 
-<div class="upload-page">
+<div class="lm-page-head">
 
-    <!-- Header -->
-    <div class="upload-header">
-        <div>
-            <span class="upload-eyebrow">LECTURE MANAGEMENT</span>
-            <h1>Upload New Lecture</h1>
-            <p>
-                Upload your lecture materials and let AI transform
-                them into a smarter learning experience.
-            </p>
-        </div>
-
-        <div class="upload-header-icon">＋</div>
+    <div>
+        <h1>Upload Lecture</h1>
+        <p>Add your lecture materials to your personal library.</p>
     </div>
 
+    <a class="btn btn-outline-secondary"
+       href="{% url 'lectures:lecture_list' %}">
 
-    <!-- Upload Information -->
-    <div class="upload-info-banner">
-        <span class="upload-info-icon">✦</span>
-        <div>
-            <strong>Ready to enhance your learning?</strong>
-            <p>
-                Upload a PDF document, a lecture recording, or both.
-                At least one file is required.
-            </p>
+        <i class="bi bi-arrow-left me-2"></i>
+        My Lectures
+
+    </a>
+
+</div>
+
+<div class="row g-4">
+
+    <div class="col-xl-8">
+
+        <div class="card">
+
+            <div class="card-body p-4">
+
+                <h2>Lecture Information</h2>
+
+                <p class="text-body-secondary">
+                    Choose a subject and add details about the lecture.
+                </p>
+
+                <form method="POST"
+                      enctype="multipart/form-data">
+
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+
+                    {% endif %}
+
+                    {% include 'main/components/field.html' with field=form.subject only %}
+
+                    {% include 'main/components/field.html' with field=form.title only %}
+
+                    {% include 'main/components/field.html' with field=form.description only %}
+
+                    <hr class="my-4">
+
+                    <h2>Lecture Materials</h2>
+
+                    <p class="text-body-secondary">
+                        Upload a PDF, a video recording, or both.
+                    </p>
+
+                    <div class="row g-3">
+
+                        <!-- PDF Upload -->
+
+                        <div class="col-md-6">
+
+                            <div class="border rounded-3 p-3 h-100">
+
+                                <span class="lm-icon bg-danger-subtle text-danger-emphasis mb-3">
+
+                                    <i class="bi bi-file-earmark-pdf"></i>
+
+                                </span>
+
+                                {% include 'main/components/field.html' with field=form.pdf_file only %}
+
+                            </div>
+
+                        </div>
+
+                        <!-- Video Upload -->
+
+                        <div class="col-md-6">
+
+                            <div class="border rounded-3 p-3 h-100">
+
+                                <span class="lm-icon mb-3">
+
+                                    <i class="bi bi-camera-video"></i>
+
+                                </span>
+
+                                {% include 'main/components/field.html' with field=form.video_file only %}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            <i class="bi bi-cloud-upload me-2"></i>
+                            Upload Lecture
+
+                        </button>
+
+                        <a class="btn btn-outline-secondary"
+                           href="{% url 'lectures:lecture_list' %}">
+
+                            Cancel
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
         </div>
+
     </div>
 
+    <!-- Upload Instructions -->
 
-    <!-- Form -->
-    <div class="upload-form-card">
+    <div class="col-xl-4">
 
-        <div class="upload-form-heading">
-            <h2>Lecture Information</h2>
-            <p>Enter your lecture details below.</p>
-        </div>
+        <div class="card">
 
-        <form method="POST"
-              enctype="multipart/form-data"
-              class="upload-form">
+            <div class="card-body p-4">
 
-            {% csrf_token %}
+                <span class="lm-icon mb-3">
+                    <i class="bi bi-info-circle"></i>
+                </span>
 
-            {% if form.non_field_errors %}
-                <div class="upload-error-banner">
-                    {{ form.non_field_errors }}
-                </div>
-            {% endif %}
+                <h2>Before You Upload</h2>
 
+                <ul class="text-body-secondary ps-3 mb-4">
 
-            <!-- Subject -->
-            <div class="upload-field">
+                    <li class="mb-2">
+                        Select or create a subject first.
+                    </li>
 
-                <label for="{{ form.subject.id_for_label }}">
-                    Subject <span>*</span>
-                </label>
+                    <li class="mb-2">
+                        At least one file is required.
+                    </li>
 
-                {{ form.subject }}
+                    <li>
+                        Supported video formats: MP4, MOV, MKV.
+                    </li>
 
-                {% if form.subject.errors %}
-                    <div class="upload-field-error">
-                        {{ form.subject.errors }}
-                    </div>
-                {% endif %}
+                </ul>
 
-            </div>
+                <a class="btn btn-outline-primary"
+                   href="{% url 'subjects:subject_create' %}">
 
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Create Subject
 
-            <!-- Lecture Title -->
-            <div class="upload-field">
-
-                <label for="{{ form.title.id_for_label }}">
-                    Lecture Title <span>*</span>
-                </label>
-
-                {{ form.title }}
-
-                {% if form.title.errors %}
-                    <div class="upload-field-error">
-                        {{ form.title.errors }}
-                    </div>
-                {% endif %}
-
-            </div>
-
-
-            <!-- Description -->
-            <div class="upload-field">
-
-                <label for="{{ form.description.id_for_label }}">
-                    Description
-                </label>
-
-                {{ form.description }}
-
-                {% if form.description.errors %}
-                    <div class="upload-field-error">
-                        {{ form.description.errors }}
-                    </div>
-                {% endif %}
-
-            </div>
-
-
-            <!-- File Upload Section -->
-            <div class="upload-divider"></div>
-
-            <div class="upload-files-heading">
-                <h2>Lecture Materials</h2>
-                <p>Choose the files you want AI to analyze.</p>
-            </div>
-
-
-            <div class="upload-files-grid">
-
-                <!-- PDF -->
-                <div class="upload-file-card">
-
-                    <div class="upload-file-icon pdf-icon">
-                        PDF
-                    </div>
-
-                    <h3>Lecture PDF</h3>
-
-                    <p>
-                        Upload your lecture slides or study document.
-                    </p>
-
-                    <label for="{{ form.pdf_file.id_for_label }}"
-                           class="upload-file-label">
-                        Choose PDF File
-                    </label>
-
-                    {{ form.pdf_file }}
-
-                    <div class="upload-file-name"
-                         id="pdf-file-name">
-                        No file selected
-                    </div>
-
-                    {% if form.pdf_file.help_text %}
-                        <small>{{ form.pdf_file.help_text }}</small>
-                    {% endif %}
-
-                    {% if form.pdf_file.errors %}
-                        <div class="upload-field-error">
-                            {{ form.pdf_file.errors }}
-                        </div>
-                    {% endif %}
-
-                </div>
-
-
-                <!-- Video -->
-                <div class="upload-file-card">
-
-                    <div class="upload-file-icon video-icon">
-                        MP4
-                    </div>
-
-                    <h3>Lecture Recording</h3>
-
-                    <p>
-                        Upload a video of your instructor explaining the lecture.
-                    </p>
-
-                    <label for="{{ form.video_file.id_for_label }}"
-                           class="upload-file-label">
-                        Choose Video File
-                    </label>
-
-                    {{ form.video_file }}
-
-                    <div class="upload-file-name"
-                         id="video-file-name">
-                        No file selected
-                    </div>
-
-                    {% if form.video_file.help_text %}
-                        <small>{{ form.video_file.help_text }}</small>
-                    {% endif %}
-
-                    {% if form.video_file.errors %}
-                        <div class="upload-field-error">
-                            {{ form.video_file.errors }}
-                        </div>
-                    {% endif %}
-
-                </div>
-
-            </div>
-
-
-            <!-- Actions -->
-            <div class="upload-actions">
-
-                <a href="{% url 'lectures:lecture_list' %}"
-                   class="upload-cancel-btn">
-                    Cancel
                 </a>
 
-                <button type="submit"
-                        class="upload-submit-btn">
-                    <span>＋</span>
-                    Upload Lecture
-                </button>
-
             </div>
 
-        </form>
+        </div>
 
     </div>
 
 </div>
-
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-
-    const fileInputs = [
-        {
-            input: '{{ form.pdf_file.id_for_label }}',
-            output: 'pdf-file-name'
-        },
-        {
-            input: '{{ form.video_file.id_for_label }}',
-            output: 'video-file-name'
-        }
-    ];
-
-    fileInputs.forEach(function (item) {
-
-        const input = document.getElementById(item.input);
-        const output = document.getElementById(item.output);
-
-        if (!input || !output) return;
-
-        input.addEventListener('change', function () {
-
-            output.textContent = this.files.length
-                ? this.files[0].name
-                : 'No file selected';
-
-        });
-
-    });
-
-});
-</script>
 
 {% endblock %}

@@ -4,110 +4,140 @@
 
 {% block content %}
 
-<div class="pub-page">
+<div class="lm-page-head">
 
-    <header class="pub-header">
-        <div>
-            <h1>Public Lectures</h1>
-            <p>Discover lectures shared by students and teachers.</p>
-        </div>
+    <div>
 
-        <div class="pub-counter">
-            <strong>{{ lectures|length }}</strong>
-            Published Lectures
-        </div>
-    </header>
+        <h1>Public Lectures</h1>
 
-    {% if lectures %}
+        <p>Discover shared lecture materials.</p>
 
-        <div class="pub-grid">
+    </div>
 
-            {% for lecture in lectures %}
+    <span class="badge text-body bg-body-secondary border fs-6">
 
-                <article class="pub-card">
+        {{ lectures|length }} published lectures
 
-                    <div class="pub-card-head">
+    </span>
 
-                        <span class="pub-icon">▤</span>
+</div>
 
-                        <span class="pub-status pub-status--published">
-                            Published
+<div class="row g-3">
+
+    {% for lecture in lectures %}
+
+        <div class="col-sm-6 col-xl-4">
+
+            <article class="card h-100">
+
+                <div class="card-body d-flex flex-column">
+
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+
+                        <span class="lm-icon">
+
+                            <i class="bi bi-globe2"></i>
+
                         </span>
+
+                        {% include 'main/components/status.html' with state=lecture.publication_status label=lecture.get_publication_status_display only %}
 
                     </div>
 
-                    <h2 dir="auto">{{ lecture.title }}</h2>
+                    <h2 dir="auto" class="text-break">
+
+                        {{ lecture.title }}
+
+                    </h2>
 
                     {% if lecture.description %}
 
-                        <p class="pub-description" dir="auto">
+                        <p dir="auto" class="text-body-secondary">
+
                             {{ lecture.description|truncatechars:120 }}
+
                         </p>
 
                     {% endif %}
 
-                    <div class="pub-meta">
+                    <dl class="row small mb-3">
 
-                        <div>
-                            <span>Subject</span>
-                            <strong>{{ lecture.subject.name }}</strong>
-                        </div>
+                        <dt class="col-5 text-body-secondary fw-normal">
+                            Subject
+                        </dt>
 
-                        <div>
-                            <span>Uploaded by</span>
-                            <strong>{{ lecture.user.username }}</strong>
-                        </div>
+                        <dd class="col-7 text-break">
+                            {{ lecture.subject.name }}
+                        </dd>
 
-                        <div>
-                            <span>Published</span>
-                            <strong>{{ lecture.published_at|date:"M d, Y" }}</strong>
-                        </div>
+                        <dt class="col-5 text-body-secondary fw-normal">
+                            Uploaded by
+                        </dt>
 
-                    </div>
+                        <dd class="col-7 text-break">
+                            {{ lecture.user.username }}
+                        </dd>
 
-                    <div class="pub-files">
+                        <dt class="col-5 text-body-secondary fw-normal">
+                            Published
+                        </dt>
 
-                        {% if lecture.pdf_file %}
-                            <span>📄 PDF</span>
-                        {% endif %}
+                        <dd class="col-7">
+                            {{ lecture.published_at|date:"M d, Y" }}
+                        </dd>
 
-                        {% if lecture.video_file %}
-                            <span>▷ Video</span>
-                        {% endif %}
+                    </dl>
 
-                    </div>
+                    {% include 'main/components/files.html' %}
 
-                    <div class="pub-card-footer">
+                </div>
 
-                        <a class="pub-btn"
-                           href="{% url 'lectures:lecture_detail' lecture.pk %}">
+                <div class="card-footer">
 
-                            View Lecture
-                            <span>→</span>
+                    <a class="btn btn-outline-primary w-100"
+                       href="{% url 'lectures:lecture_detail' lecture.pk %}">
 
-                        </a>
+                        View Lecture
 
-                    </div>
+                        <i class="bi bi-arrow-right ms-1"></i>
 
-                </article>
+                    </a>
 
-            {% endfor %}
+                </div>
 
-        </div>
-
-    {% else %}
-
-        <div class="pub-empty">
-
-            <div class="pub-empty-icon">◎</div>
-
-            <h2>No Published Lectures</h2>
-
-            <p>Published lectures will appear here.</p>
+            </article>
 
         </div>
 
-    {% endif %}
+    {% empty %}
+
+        <div class="col-12">
+
+            <div class="card lm-empty">
+
+                <div class="card-body p-5">
+
+                    <span class="lm-icon lm-icon-lg mb-3">
+
+                        <i class="bi bi-globe2"></i>
+
+                    </span>
+
+                    <h2>No Published Lectures</h2>
+
+                    <p class="text-body-secondary">
+
+                        Published lectures will appear here.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% endfor %}
 
 </div>
 

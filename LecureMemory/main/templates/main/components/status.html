@@ -1,0 +1,8 @@
+<span class="lm-status lm-status--{{ state }}">
+
+    <i class="bi {% if state == 'completed' or state == 'published' %}bi-check-circle-fill{% elif state == 'failed' or state == 'rejected' %}bi-exclamation-circle-fill{% elif state == 'private' %}bi-lock-fill{% elif state == 'ready' %}bi-play-circle-fill{% else %}bi-clock{% endif %}"
+       aria-hidden="true"></i>
+
+    {{ label }}
+
+</span>

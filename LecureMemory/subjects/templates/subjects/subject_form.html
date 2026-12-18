@@ -1,99 +1,97 @@
-
 {% extends 'main/base.html' %}
 
 {% block title %}
-    {% if form.instance.pk %}Edit Subject{% else %}Create Subject{% endif %} | LectureMemory
+
+    {% if form.instance.pk %}
+        Edit Subject
+    {% else %}
+        New Subject
+    {% endif %}
+
+    | LectureMemory
+
 {% endblock %}
 
 {% block content %}
 
-<div class="subject-page">
+<!-- Header -->
 
-    <div class="subject-page-header">
-        <div>
-            <p class="eyebrow">YOUR LEARNING SPACE</p>
+<div class="lm-page-head">
 
-            <h1>
-                {% if form.instance.pk %}
-                    Edit Subject
-                {% else %}
-                    Create New Subject
-                {% endif %}
-            </h1>
+    <div>
 
-            <p>
-                {% if form.instance.pk %}
-                    Update your subject information.
-                {% else %}
-                    Organize your learning by creating a new subject.
-                {% endif %}
-            </p>
-        </div>
+        <h1>
 
-        <a href="{% url 'subjects:subject_list' %}"
-           class="button button-secondary">
-            ← Back to Subjects
-        </a>
+            {% if form.instance.pk %}
+
+                Edit Subject
+
+            {% else %}
+
+                Create Subject
+
+            {% endif %}
+
+        </h1>
+
+        <p>Organize your lecture materials by subject.</p>
+
     </div>
 
-    <div class="subject-form-card">
+    <a class="btn btn-outline-secondary"
+       href="{% url 'subjects:subject_list' %}">
 
-        <div class="subject-form-icon">✦</div>
+        <i class="bi bi-arrow-left me-2"></i>
+
+        My Subjects
+
+    </a>
+
+</div>
+
+<!-- Subject Form -->
+
+<div class="card lm-form-card">
+
+    <div class="card-body p-4">
+
+        <span class="lm-icon mb-3">
+
+            <i class="bi bi-journal-bookmark"></i>
+
+        </span>
 
         <h2>Subject Information</h2>
 
-        <p class="form-description">
-            Enter the details of your subject below.
-        </p>
+        <form method="POST" class="mt-3">
 
-        <form method="POST">
             {% csrf_token %}
 
-            {% if form.non_field_errors %}
-                <div class="alert alert-danger">
-                    {{ form.non_field_errors }}
-                </div>
-            {% endif %}
+            {% include 'main/components/form_fields.html' %}
 
-            {% for field in form %}
-                <div class="subject-field">
+            <div class="d-flex flex-wrap gap-2 mt-4">
 
-                    <label for="{{ field.id_for_label }}">
-                        {{ field.label }}
-                    </label>
+                <button class="btn btn-primary"
+                        type="submit">
 
-                    {{ field }}
-
-                    {% if field.help_text %}
-                        <small class="helptext">
-                            {{ field.help_text }}
-                        </small>
-                    {% endif %}
-
-                    {% for error in field.errors %}
-                        <small class="field-error">
-                            {{ error }}
-                        </small>
-                    {% endfor %}
-
-                </div>
-            {% endfor %}
-
-            <div class="subject-form-actions">
-
-                <a href="{% url 'subjects:subject_list' %}"
-                   class="button button-secondary">
-                    Cancel
-                </a>
-
-                <button type="submit"
-                        class="button button-primary">
                     {% if form.instance.pk %}
-                        Save Changes →
+
+                        Save Changes
+
                     {% else %}
-                        Create Subject →
+
+                        Create Subject
+
                     {% endif %}
+
                 </button>
+
+                <a class="btn btn-outline-secondary"
+                   href="{% url 'subjects:subject_list' %}">
+
+                    Cancel
+
+                </a>
 
             </div>
 

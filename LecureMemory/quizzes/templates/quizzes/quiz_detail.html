@@ -1,4 +1,3 @@
-
 {% extends 'main/base.html' %}
 
 {% block title %}{{ quiz.title }} | AI Quiz{% endblock %}
@@ -7,66 +6,140 @@
 
 <div class="quiz-container">
 
-    <div class="quiz-header">
-        <h1>🧠 {{ quiz.title }}</h1>
-        <p>📚 {{ quiz.lecture.title }}</p>
-        <p>📝 {{ total_questions }} Questions</p>
+    <!-- Quiz Header -->
+
+    <div class="lm-page-head">
+
+        <div>
+
+            <h1 dir="auto">
+
+                {{ quiz.title }}
+
+            </h1>
+
+            <p>
+
+                {{ quiz.lecture.title }}
+                ·
+                {{ total_questions }} Questions
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'quizzes:quiz_list' %}"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left me-2"></i>
+
+            My Quizzes
+
+        </a>
+
     </div>
 
     {% if quiz.status == 'ready' %}
 
+        <!-- Quiz Form -->
+
         <form method="POST" id="quiz-form">
+
             {% csrf_token %}
 
-            <div class="quiz-progress">
-                <div
-                    class="quiz-progress-fill"
-                    id="quiz-progress-fill"
-                    style="width: 0%">
+            <!-- Quiz Progress -->
+
+            <div class="card mb-3">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
+
+                        <strong>
+
+                            Question
+
+                            <span id="current-number">1</span>
+
+                            of {{ total_questions }}
+
+                        </strong>
+
+                        <span class="lm-meta"
+                              id="answer-counter">
+
+                            0 of {{ total_questions }} answered
+
+                        </span>
+
+                    </div>
+
+                    <div class="progress"
+                         style="height: 8px;">
+
+                        <div class="progress-bar quiz-progress-fill"
+                             id="quiz-progress-fill"
+                             style="width: 0%;">
+                        </div>
+
+                    </div>
+
                 </div>
+
             </div>
 
-            <div class="quiz-question-counter">
-                Question <span id="current-number">1</span>
-                of {{ total_questions }}
-            </div>
+            <!-- Questions -->
 
             {% for question in questions %}
 
-                <section
-                    class="quiz-question-slide {% if forloop.first %}active{% endif %}"
-                    data-question="{{ forloop.counter }}">
+                <section class="quiz-question-slide {% if forloop.first %}active{% endif %}"
+                         data-question="{{ forloop.counter }}">
 
-                    <div class="quiz-question-card">
+                    <div class="card mb-3">
 
-                        <h3>
-                            {{ forloop.counter }}.
-                            {{ question.question }}
-                        </h3>
+                        <div class="card-body p-4">
 
-                        {% for option in question.options %}
+                            <h2 dir="auto" class="mb-4">
 
-                            <label class="quiz-option">
+                                {{ forloop.counter }}.
 
-                                <input
-                                    type="radio"
-                                    name="question_{{ question.pk }}"
-                                    value="{{ option.key }}"
-                                    {% if question.selected_answer == option.key %}checked{% endif %}
-                                    required
-                                >
+                                {{ question.question }}
 
-                                <span class="quiz-option-letter">
-                                    {{ option.key }}
-                                </span>
+                            </h2>
 
-                                <span class="quiz-option-text">
-                                    {{ option.text }}
-                                </span>
+                            <div class="d-flex flex-column gap-3">
 
-                            </label>
+                                {% for option in question.options %}
 
-                        {% endfor %}
+                                    <label class="quiz-option"
+                                           dir="auto">
+
+                                        <input class="form-check-input"
+                                               type="radio"
+                                               name="question_{{ question.pk }}"
+                                               value="{{ option.key }}"
+                                               {% if question.selected_answer == option.key %}checked{% endif %}
+                                               required>
+
+                                        <span class="quiz-option-letter">
+
+                                            {{ option.key }}.
+
+                                        </span>
+
+                                        <span class="quiz-option-text">
+
+                                            {{ option.text }}
+
+                                        </span>
+
+                                    </label>
+
+                                {% endfor %}
+
+                            </div>
+
+                        </div>
 
                     </div>
 
@@ -74,188 +147,342 @@
 
             {% endfor %}
 
-            <div class="quiz-navigation">
+            <!-- Navigation -->
 
-                <button
-                    type="button"
-                    class="quiz-nav-btn"
-                    id="previous-btn"
-                    disabled>
-                    ← Previous
+            <div class="d-flex flex-wrap justify-content-between gap-2">
+
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        id="previous-btn"
+                        disabled>
+
+                    <i class="bi bi-arrow-left me-2"></i>
+
+                    Previous
+
                 </button>
 
-                <button
-                    type="button"
-                    class="quiz-nav-btn"
-                    id="next-btn">
-                    Next →
+                <button type="button"
+                        class="btn btn-primary"
+                        id="next-btn">
+
+                    Next
+
+                    <i class="bi bi-arrow-right ms-2"></i>
+
+                </button>
+
+                <button type="submit"
+                        class="btn btn-success"
+                        id="submit-btn"
+                        hidden>
+
+                    <i class="bi bi-check-lg me-2"></i>
+
+                    Submit Quiz
+
                 </button>
 
             </div>
-
-            <p class="quiz-question-counter" id="answer-counter">
-                0 of {{ total_questions }} answered
-            </p>
-
-            <button
-                type="submit"
-                class="quiz-submit"
-                id="submit-btn"
-                hidden>
-                ✅ Submit Quiz
-            </button>
 
         </form>
 
     {% elif quiz.status == 'completed' %}
 
-        <div class="quiz-result">
+        <!-- Quiz Result -->
 
-            <div class="quiz-result-icon">🏆</div>
+        <div class="card mb-4">
 
-            <h2>Your Final Result</h2>
+            <div class="card-body text-center p-4 p-lg-5">
 
-            <div class="quiz-score">
-                {{ percentage }}%
-            </div>
+                <span class="lm-icon lm-icon-lg mb-3">
 
-            <h3>
-                {{ quiz.score }} / {{ total_questions }}
-            </h3>
+                    <i class="bi bi-trophy"></i>
 
-            <p>
-                {% if percentage >= 90 %}
-                    🌟 Excellent work!
-                {% elif percentage >= 70 %}
-                    👏 Great job!
-                {% elif percentage >= 50 %}
-                    💪 Good effort!
-                {% else %}
-                    📚 Keep practicing!
-                {% endif %}
-            </p>
+                </span>
 
-        </div>
+                <h2>Your Final Result</h2>
 
-        <div class="quiz-result-breakdown">
+                <div class="quiz-score">
 
-            <div class="quiz-stat-card correct">
-                <strong>{{ quiz.score }}</strong>
-                Correct
-            </div>
-
-            <div class="quiz-stat-card wrong">
-                <strong>{{ total_questions|add:"-"|add:quiz.score }}</strong>
-                Incorrect
-            </div>
-
-            <div class="quiz-stat-card total">
-                <strong>{{ total_questions }}</strong>
-                Total
-            </div>
-
-        </div>
-
-        <h2>📋 Review Your Answers</h2>
-
-        {% for question in questions %}
-
-            <div class="quiz-question-card
-                {% if question.is_correct %}
-                    answer-correct
-                {% else %}
-                    answer-wrong
-                {% endif %}">
-
-                <div class="quiz-review-heading">
-
-                    <h3>
-                        {{ forloop.counter }}.
-                        {{ question.question }}
-                    </h3>
-
-                    {% if question.is_correct %}
-                        <span class="quiz-review-badge correct">
-                            ✓ Correct
-                        </span>
-                    {% else %}
-                        <span class="quiz-review-badge wrong">
-                            ✕ Incorrect
-                        </span>
-                    {% endif %}
+                    {{ percentage }}%
 
                 </div>
 
-                {% for option in question.options %}
+                <h3>
 
-                    <div class="quiz-review-option
-                        {% if option.key == question.correct_answer %}
-                            correct-choice
-                        {% elif option.key == question.selected_answer %}
-                            wrong-choice
-                        {% endif %}">
+                    {{ quiz.score }} / {{ total_questions }}
 
-                        <strong>{{ option.key }}.</strong>
-                        {{ option.text }}
+                </h3>
 
-                        {% if option.key == question.correct_answer %}
-                            ✅ Correct Answer
-                        {% elif option.key == question.selected_answer %}
-                            ❌ Your Answer
+                <p class="text-body-secondary mb-4">
+
+                    {% if percentage >= 90 %}
+
+                        Excellent work!
+
+                    {% elif percentage >= 70 %}
+
+                        Great job!
+
+                    {% elif percentage >= 50 %}
+
+                        Good effort!
+
+                    {% else %}
+
+                        Keep practicing!
+
+                    {% endif %}
+
+                </p>
+
+                <!-- Score Statistics -->
+
+                <div class="row g-2">
+
+                    <div class="col-4">
+
+                        <div class="border rounded-3 p-3">
+
+                            <strong class="lm-metric text-success-emphasis">
+
+                                {{ quiz.score }}
+
+                            </strong>
+
+                            <div class="lm-meta">
+
+                                Correct
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-4">
+
+                        <div class="border rounded-3 p-3">
+
+                            <strong class="lm-metric text-danger-emphasis">
+
+                                {{ quiz.incorrect_count }}
+
+                            </strong>
+
+                            <div class="lm-meta">
+
+                                Incorrect
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-4">
+
+                        <div class="border rounded-3 p-3">
+
+                            <strong class="lm-metric">
+
+                                {{ total_questions }}
+
+                            </strong>
+
+                            <div class="lm-meta">
+
+                                Total
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Review Answers -->
+
+        <h2 class="mb-3">Review Your Answers</h2>
+
+        {% for question in questions %}
+
+            <article class="card mb-3">
+
+                <div class="card-body p-4">
+
+                    <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+
+                        <h3 dir="auto">
+
+                            {{ forloop.counter }}.
+
+                            {{ question.question }}
+
+                        </h3>
+
+                        {% if question.is_correct %}
+
+                            <span class="lm-status lm-status--completed">
+
+                                <i class="bi bi-check-circle"></i>
+
+                                Correct
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="lm-status lm-status--failed">
+
+                                <i class="bi bi-x-circle"></i>
+
+                                Incorrect
+
+                            </span>
+
                         {% endif %}
 
                     </div>
 
-                {% endfor %}
+                    <!-- Review Options -->
 
-                <p>
-                    <strong>Your answer:</strong>
-                    {{ question.selected_answer }}.
-                    {{ question.selected_option_text }}
-                </p>
+                    <div class="d-flex flex-column gap-2 mb-3">
 
-                <p class="correct-text">
-                    <strong>Correct answer:</strong>
-                    {{ question.correct_answer }}.
-                    {{ question.correct_option_text }}
-                </p>
+                        {% for option in question.options %}
 
-                {% if question.explanation %}
-                    <div class="quiz-explanation">
-                        💡 <strong>Explanation</strong>
-                        <p>{{ question.explanation }}</p>
+                            <div class="quiz-review-option {% if option.key == question.correct_answer %}correct-choice{% elif option.key == question.selected_answer %}wrong-choice{% endif %}"
+                                 dir="auto">
+
+                                <strong>
+
+                                    {{ option.key }}.
+
+                                </strong>
+
+                                {{ option.text }}
+
+                                {% if option.key == question.correct_answer %}
+
+                                    <span class="badge bg-success-subtle text-success-emphasis ms-1">
+
+                                        Correct Answer
+
+                                    </span>
+
+                                {% elif option.key == question.selected_answer %}
+
+                                    <span class="badge bg-danger-subtle text-danger-emphasis ms-1">
+
+                                        Your Answer
+
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+                        {% endfor %}
+
                     </div>
-                {% endif %}
 
-            </div>
+                    <p class="mb-1" dir="auto">
+
+                        <strong>Your answer:</strong>
+
+                        {{ question.selected_answer }}.
+
+                        {{ question.selected_option_text }}
+
+                    </p>
+
+                    <p class="text-success-emphasis" dir="auto">
+
+                        <strong>Correct answer:</strong>
+
+                        {{ question.correct_answer }}.
+
+                        {{ question.correct_option_text }}
+
+                    </p>
+
+                    <!-- Explanation -->
+
+                    {% if question.explanation %}
+
+                        <div class="alert alert-info mb-0">
+
+                            <strong>
+
+                                <i class="bi bi-lightbulb me-1"></i>
+
+                                Explanation
+
+                            </strong>
+
+                            <p dir="auto" class="mb-0 mt-1">
+
+                                {{ question.explanation }}
+
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </article>
 
         {% endfor %}
 
     {% elif quiz.status == 'failed' %}
 
-        <div class="quiz-question-card">
-            <h2>⚠️ Quiz Generation Failed</h2>
-            <p>{{ quiz.error_message }}</p>
+        <!-- Failure -->
+
+        <div class="alert alert-danger">
+
+            <h2>Quiz Generation Failed</h2>
+
+            <p class="mb-0">
+
+                {{ quiz.error_message }}
+
+            </p>
+
         </div>
 
     {% else %}
 
-        <p>⏳ Quiz is not ready yet.</p>
+        <!-- Waiting -->
+
+        <div class="alert alert-info">
+
+            <i class="bi bi-hourglass-split me-2"></i>
+
+            Quiz is not ready yet.
+
+        </div>
 
     {% endif %}
 
-    <a
-        href="{% url 'quizzes:quiz_list' %}"
-        class="quiz-back">
-        ← Back to My Quizzes
-    </a>
-
 </div>
 
+{% endblock %}
+
+
+{% block extra_js %}
 
 {% if quiz.status == 'ready' %}
 
 <script>
+
 document.addEventListener('DOMContentLoaded', function () {
 
     const slides = Array.from(
@@ -266,21 +493,34 @@ document.addEventListener('DOMContentLoaded', function () {
 
     let currentIndex = 0;
 
-    const previousBtn = document.getElementById('previous-btn');
-    const nextBtn = document.getElementById('next-btn');
-    const submitBtn = document.getElementById('submit-btn');
+    const previousBtn =
+        document.getElementById('previous-btn');
 
-    const currentNumber = document.getElementById('current-number');
-    const progressFill = document.getElementById('quiz-progress-fill');
-    const answerCounter = document.getElementById('answer-counter');
+    const nextBtn =
+        document.getElementById('next-btn');
+
+    const submitBtn =
+        document.getElementById('submit-btn');
+
+    const currentNumber =
+        document.getElementById('current-number');
+
+    const progressFill =
+        document.getElementById('quiz-progress-fill');
+
+    const answerCounter =
+        document.getElementById('answer-counter');
+
 
     function updateQuiz() {
 
         slides.forEach((slide, index) => {
+
             slide.classList.toggle(
                 'active',
                 index === currentIndex
             );
+
         });
 
         const current = currentIndex + 1;
@@ -307,14 +547,23 @@ document.addEventListener('DOMContentLoaded', function () {
 
     }
 
+
+    // Previous Question
+
     previousBtn.addEventListener('click', function () {
 
         if (currentIndex > 0) {
+
             currentIndex--;
+
             updateQuiz();
+
         }
 
     });
+
+
+    // Next Question
 
     nextBtn.addEventListener('click', function () {
 
@@ -325,16 +574,25 @@ document.addEventListener('DOMContentLoaded', function () {
         );
 
         if (!selected) {
+
             alert('Please select an answer before continuing.');
+
             return;
+
         }
 
         if (currentIndex < slides.length - 1) {
+
             currentIndex++;
+
             updateQuiz();
+
         }
 
     });
+
+
+    // Update answered questions
 
     document.querySelectorAll(
         '#quiz-form input[type="radio"]'
@@ -343,6 +601,9 @@ document.addEventListener('DOMContentLoaded', function () {
         input.addEventListener('change', updateQuiz);
 
     });
+
+
+    // Submit Quiz
 
     document.getElementById('quiz-form').addEventListener(
         'submit',
@@ -353,17 +614,25 @@ document.addEventListener('DOMContentLoaded', function () {
             ).length;
 
             if (answered !== slides.length) {
+
                 event.preventDefault();
+
                 alert('Please answer all questions before submitting.');
+
                 return;
+
             }
 
             if (!confirm('Are you sure you want to submit your quiz?')) {
+
                 event.preventDefault();
+
                 return;
+
             }
 
             submitBtn.disabled = true;
+
             submitBtn.textContent = 'Submitting...';
 
         }
@@ -372,6 +641,7 @@ document.addEventListener('DOMContentLoaded', function () {
     updateQuiz();
 
 });
+
 </script>
 
 {% endif %}

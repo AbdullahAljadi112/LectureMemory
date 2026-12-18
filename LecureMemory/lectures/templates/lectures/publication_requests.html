@@ -4,72 +4,56 @@
 
 {% block content %}
 
-<div class="pub-page">
+<div class="lm-page-head">
 
-    <header class="pub-header">
+    <div>
 
-        <div>
+        <h1>Publication Requests</h1>
 
-            <h1>Publication Requests</h1>
+        <p>Review submitted lectures before publishing them.</p>
 
-            <p>Review submitted lectures before publishing them.</p>
+    </div>
 
-        </div>
+    <span class="badge text-body bg-body-secondary border fs-6">
 
-        <div class="pub-counter">
+        {{ lectures|length }} pending reviews
 
-            <strong>{{ lectures|length }}</strong>
+    </span>
 
-            Pending Reviews
+</div>
 
-        </div>
+<div class="row g-3">
 
-    </header>
+    {% for lecture in lectures %}
 
-    {% if lectures %}
+        <div class="col-sm-6 col-xl-4">
 
-        <div class="pub-grid">
+            <article class="card h-100">
 
-            {% for lecture in lectures %}
+                <div class="card-body d-flex flex-column">
 
-                <article class="pub-card">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
 
-                    <div class="pub-card-head">
+                        <span class="lm-icon">
 
-                        <span class="pub-icon">☑</span>
+                            <i class="bi bi-clipboard-check"></i>
 
-                        <span class="pub-status pub-status--pending">
-                            Pending Review
                         </span>
 
-                    </div>
-
-                    <h2 dir="auto">{{ lecture.title }}</h2>
-
-                    <div class="pub-meta">
-
-                        <div>
-                            <span>Submitted by</span>
-                            <strong>{{ lecture.user.username }}</strong>
-                        </div>
-
-                        <div>
-                            <span>Subject</span>
-                            <strong>{{ lecture.subject.name }}</strong>
-                        </div>
-
-                        <div>
-                            <span>Request Date</span>
-                            <strong>
-                                {{ lecture.publication_requested_at|date:"M d, Y" }}
-                            </strong>
-                        </div>
+                        {% include 'main/components/status.html' with state=lecture.publication_status label=lecture.get_publication_status_display only %}
 
                     </div>
+
+                    <h2 dir="auto" class="text-break">
+
+                        {{ lecture.title }}
+
+                    </h2>
 
                     {% if lecture.description %}
 
-                        <p class="pub-description" dir="auto">
+                        <p dir="auto"
+                           class="text-body-secondary">
 
                             {{ lecture.description|truncatechars:120 }}
 
@@ -77,48 +61,84 @@
 
                     {% endif %}
 
-                    <div class="pub-files">
+                    <dl class="row small mb-3">
 
-                        {% if lecture.pdf_file %}
-                            <span>📄 PDF</span>
-                        {% endif %}
+                        <dt class="col-5 text-body-secondary fw-normal">
+                            Subject
+                        </dt>
 
-                        {% if lecture.video_file %}
-                            <span>▷ Video</span>
-                        {% endif %}
+                        <dd class="col-7 text-break">
+                            {{ lecture.subject.name }}
+                        </dd>
 
-                    </div>
+                        <dt class="col-5 text-body-secondary fw-normal">
+                            Submitted by
+                        </dt>
 
-                    <div class="pub-card-footer">
+                        <dd class="col-7 text-break">
+                            {{ lecture.user.username }}
+                        </dd>
 
-                        <a href="{% url 'lectures:lecture_detail' lecture.pk %}"
-                           class="pub-btn">
+                        <dt class="col-5 text-body-secondary fw-normal">
+                            Requested
+                        </dt>
 
-                            Review Lecture <span>→</span>
+                        <dd class="col-7">
+                            {{ lecture.publication_requested_at|date:"M d, Y" }}
+                        </dd>
 
-                        </a>
+                    </dl>
 
-                    </div>
+                    {% include 'main/components/files.html' %}
 
-                </article>
+                </div>
 
-            {% endfor %}
+                <div class="card-footer">
+
+                    <a class="btn btn-outline-primary w-100"
+                       href="{% url 'lectures:lecture_detail' lecture.pk %}">
+
+                        Review Lecture
+
+                        <i class="bi bi-arrow-right ms-1"></i>
+
+                    </a>
+
+                </div>
+
+            </article>
 
         </div>
 
-    {% else %}
+    {% empty %}
 
-        <div class="pub-empty">
+        <div class="col-12">
 
-            <div class="pub-empty-icon">✓</div>
+            <div class="card lm-empty">
 
-            <h2>You're All Caught Up!</h2>
+                <div class="card-body p-5">
 
-            <p>There are no publication requests waiting for review.</p>
+                    <span class="lm-icon lm-icon-lg mb-3">
+
+                        <i class="bi bi-clipboard-check"></i>
+
+                    </span>
+
+                    <h2>No Pending Reviews</h2>
+
+                    <p class="text-body-secondary">
+
+                        There are no publication requests waiting for review.
+
+                    </p>
+
+                </div>
+
+            </div>
 
         </div>
 
-    {% endif %}
+    {% endfor %}
 
 </div>
 

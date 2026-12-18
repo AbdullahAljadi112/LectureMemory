@@ -4,146 +4,176 @@
 
 {% block content %}
 
-<div class="pub-page">
+<div class="lm-page-head">
 
-    <header class="pub-header">
+    <div>
 
-        <div>
-            <h1>My Requests</h1>
-            <p>Track the publication status of your lectures.</p>
-        </div>
+        <h1>My Requests</h1>
 
-        <div class="pub-counter">
+        <p>Track the publication status of your lectures.</p>
 
-            <strong>{{ lectures|length }}</strong>
+    </div>
 
-            Total Requests
+    <span class="badge text-body bg-body-secondary border fs-6">
 
-        </div>
+        {{ lectures|length }} requests
 
-    </header>
+    </span>
 
-    {% if lectures %}
+</div>
 
-        <div class="pub-grid">
+<div class="row g-3">
 
-            {% for lecture in lectures %}
+    {% for lecture in lectures %}
 
-                <article class="pub-card">
+        <div class="col-sm-6 col-xl-4">
 
-                    <div class="pub-card-head">
+            <article class="card h-100">
 
-                        <span class="pub-icon">☷</span>
+                <div class="card-body d-flex flex-column">
 
-                        {% if lecture.publication_status == 'pending' %}
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
 
-                            <span class="pub-status pub-status--pending">
-                                Pending Approval
-                            </span>
+                        <span class="lm-icon">
 
-                        {% elif lecture.publication_status == 'published' %}
+                            <i class="bi bi-send"></i>
 
-                            <span class="pub-status pub-status--published">
-                                Approved
-                            </span>
+                        </span>
 
-                        {% elif lecture.publication_status == 'rejected' %}
-
-                            <span class="pub-status pub-status--rejected">
-                                Rejected
-                            </span>
-
-                        {% endif %}
+                        {% include 'main/components/status.html' with state=lecture.publication_status label=lecture.get_publication_status_display only %}
 
                     </div>
 
-                    <h2 dir="auto">{{ lecture.title }}</h2>
+                    <h2 dir="auto" class="text-break">
 
-                    <div class="pub-meta">
+                        {{ lecture.title }}
 
-                        <div>
-                            <span>Subject</span>
-                            <strong>{{ lecture.subject.name }}</strong>
-                        </div>
+                    </h2>
 
-                        <div>
-                            <span>Submitted</span>
+                    {% if lecture.description %}
 
-                            <strong>
-                                {{ lecture.publication_requested_at|date:"M d, Y" }}
-                            </strong>
-                        </div>
+                        <p dir="auto"
+                           class="text-body-secondary">
+
+                            {{ lecture.description|truncatechars:120 }}
+
+                        </p>
+
+                    {% endif %}
+
+                    <dl class="row small mb-3">
+
+                        <dt class="col-5 text-body-secondary fw-normal">
+                            Subject
+                        </dt>
+
+                        <dd class="col-7 text-break">
+                            {{ lecture.subject.name }}
+                        </dd>
+
+                        <dt class="col-5 text-body-secondary fw-normal">
+                            Submitted
+                        </dt>
+
+                        <dd class="col-7">
+                            {{ lecture.publication_requested_at|date:"M d, Y" }}
+                        </dd>
 
                         {% if lecture.publication_reviewed_by %}
 
-                            <div>
-                                <span>Reviewed by</span>
-                                <strong>
-                                    {{ lecture.publication_reviewed_by.username }}
-                                </strong>
-                            </div>
+                            <dt class="col-5 text-body-secondary fw-normal">
+                                Reviewed by
+                            </dt>
+
+                            <dd class="col-7 text-break">
+
+                                {{ lecture.publication_reviewed_by.username }}
+
+                            </dd>
 
                         {% endif %}
 
-                    </div>
+                    </dl>
 
                     {% if lecture.publication_status == 'rejected' %}
 
-                        <div class="pub-notice pub-notice--error">
+                        <div class="alert alert-danger">
 
                             <strong>Rejection Reason</strong>
 
-                            <p dir="auto">
+                            <p class="mb-0" dir="auto">
+
                                 {{ lecture.publication_rejection_reason }}
+
                             </p>
 
                         </div>
 
                     {% elif lecture.publication_status == 'pending' %}
 
-                        <div class="pub-notice pub-notice--waiting">
+                        <p class="lm-meta">
+
                             Waiting for teacher approval.
-                        </div>
+
+                        </p>
 
                     {% endif %}
 
-                    <div class="pub-card-footer">
+                </div>
 
-                        <a href="{% url 'lectures:lecture_detail' lecture.pk %}"
-                           class="pub-btn">
+                <div class="card-footer">
 
-                            View Details <span>→</span>
+                    <a class="btn btn-outline-primary w-100"
+                       href="{% url 'lectures:lecture_detail' lecture.pk %}">
 
-                        </a>
+                        View Details
 
-                    </div>
+                        <i class="bi bi-arrow-right ms-1"></i>
 
-                </article>
+                    </a>
 
-            {% endfor %}
+                </div>
 
-        </div>
-
-    {% else %}
-
-        <div class="pub-empty">
-
-            <div class="pub-empty-icon">☷</div>
-
-            <h2>No Publication Requests</h2>
-
-            <p>You have no active publication requests.</p>
-
-            <a href="{% url 'lectures:lecture_list' %}"
-               class="pub-btn">
-
-                My Lectures
-
-            </a>
+            </article>
 
         </div>
 
-    {% endif %}
+    {% empty %}
+
+        <div class="col-12">
+
+            <div class="card lm-empty">
+
+                <div class="card-body p-5">
+
+                    <span class="lm-icon lm-icon-lg mb-3">
+
+                        <i class="bi bi-send"></i>
+
+                    </span>
+
+                    <h2>No Publication Requests</h2>
+
+                    <p class="text-body-secondary">
+
+                        You have no active publication requests.
+
+                    </p>
+
+                    <a href="{% url 'lectures:lecture_list' %}"
+                       class="btn btn-primary">
+
+                        My Lectures
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% endfor %}
 
 </div>
 

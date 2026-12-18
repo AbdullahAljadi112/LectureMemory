@@ -1,133 +1,174 @@
-
 {% extends 'main/base.html' %}
 
 {% block title %}My Lectures | LectureMemory{% endblock %}
 
 {% block content %}
 
-<div class="lectures-page">
+<div class="lm-page-head">
 
-    <div class="lectures-header">
-        <div>
-            <h1>📚 My Lectures</h1>
-            <p>Manage and organize all your lectures.</p>
-        </div>
-
-        <a href="{% url 'lectures:create_lecture' %}"
-           class="lectures-upload-btn">
-            ➕ Upload New Lecture
-        </a>
+    <div>
+        <h1>My Lectures</h1>
+        <p>Manage your original and enhanced study materials.</p>
     </div>
 
-    {% if lectures %}
+    <a href="{% url 'lectures:create_lecture' %}"
+       class="btn btn-primary">
 
-        <div class="lectures-grid">
+        <i class="bi bi-plus-lg me-2"></i>
+        Upload Lecture
 
-            {% for lecture in lectures %}
+    </a>
 
-                <article class="lecture-item">
+</div>
 
-                    <div class="lecture-item__icon">📖</div>
+<div class="d-flex align-items-center gap-2 mb-3">
 
-                    <h2>{{ lecture.title }}</h2>
+    <span class="badge bg-body-secondary text-body border">
+        {{ lectures|length }} lectures
+    </span>
 
-                    <p class="lecture-item__meta">
-                        📁 {{ lecture.subject.name }}
+    <a href="{% url 'lectures:public_lectures' %}"
+       class="btn btn-sm btn-outline-secondary ms-auto">
+
+        <i class="bi bi-globe2 me-1"></i>
+        Public Library
+
+    </a>
+
+</div>
+
+<div class="row g-3">
+
+    {% for lecture in lectures %}
+
+        <div class="col-sm-6 col-xl-4">
+
+            <article class="card h-100">
+
+                <div class="card-body d-flex flex-column">
+
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+
+                        <span class="lm-icon">
+                            <i class="bi bi-journal-richtext"></i>
+                        </span>
+
+                        {% include 'main/components/status.html' with state=lecture.status label=lecture.get_status_display only %}
+
+                    </div>
+
+                    <h2 dir="auto" class="text-break">
+
+                        <a class="text-body"
+                           href="{% url 'lectures:lecture_detail' lecture.pk %}">
+
+                            {{ lecture.title }}
+
+                        </a>
+
+                    </h2>
+
+                    <p class="lm-meta mb-2">
+
+                        <i class="bi bi-journal-bookmark me-1"></i>
+
+                        {{ lecture.subject.name }}
+
                     </p>
 
-                    <p class="lecture-item__meta">
-                        📅 {{ lecture.created_at|date:"M d, Y" }}
+                    <p dir="auto"
+                       class="text-body-secondary flex-grow-1">
+
+                        {{ lecture.description|default:"No description."|truncatechars:120 }}
+
                     </p>
 
-                    <!-- Status -->
+                    <div class="mb-3">
 
-                    {% if lecture.status == 'completed' %}
-                        <span class="lecture-status lecture-status--completed">
-                            ✅ Completed
+                        {% include 'main/components/files.html' %}
+
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+
+                        <span class="lm-meta">
+                            {{ lecture.created_at|date:"M d, Y" }}
                         </span>
 
-                    {% elif lecture.status == 'processing' %}
-                        <span class="lecture-status lecture-status--processing">
-                            ⏳ Processing
-                        </span>
+                        {% include 'main/components/status.html' with state=lecture.publication_status label=lecture.get_publication_status_display only %}
 
-                    {% elif lecture.status == 'failed' %}
-                        <span class="lecture-status lecture-status--failed">
-                            ❌ Failed
-                        </span>
+                    </div>
 
-                    {% else %}
-                        <span class="lecture-status lecture-status--pending">
-                            🕒 Pending
-                        </span>
+                </div>
+
+                <div class="card-footer d-flex flex-wrap gap-2">
+
+                    <a class="btn btn-sm btn-primary"
+                       href="{% url 'lectures:lecture_detail' lecture.pk %}">
+
+                        View
+                        <i class="bi bi-arrow-right ms-1"></i>
+
+                    </a>
+
+                    {% if lecture.publication_status == 'private' or lecture.publication_status == 'rejected' %}
+
+                        <a class="btn btn-sm btn-outline-secondary"
+                           href="{% url 'lectures:edit_lecture' lecture.pk %}">
+
+                            <i class="bi bi-pencil me-1"></i>
+                            Edit
+
+                        </a>
+
                     {% endif %}
 
-                    <!-- Files -->
+                    <a class="btn btn-sm btn-outline-danger"
+                       href="{% url 'lectures:delete_lecture' lecture.pk %}">
 
-                    <div class="lecture-item__files">
+                        <i class="bi bi-trash me-1"></i>
+                        Delete
 
-                        {% if lecture.pdf_file %}
-                            <span class="lecture-file">📄 PDF</span>
-                        {% endif %}
+                    </a>
 
-                        {% if lecture.video_file %}
-                            <span class="lecture-file">🎥 Video</span>
-                        {% endif %}
+                </div>
 
-                        {% if not lecture.pdf_file and not lecture.video_file %}
-                            <span class="lecture-file">📭 No files</span>
-                        {% endif %}
-
-                    </div>
-
-                    <!-- Actions -->
-
-                    <div class="lecture-item__actions">
-
-                        <a class="lecture-action"
-                           href="{% url 'lectures:lecture_detail' lecture.pk %}">
-                            👁️ View
-                        </a>
-
-                        <a class="lecture-action"
-                           href="{% url 'lectures:edit_lecture' lecture.pk %}">
-                            ✏️ Edit
-                        </a>
-
-                        <a class="lecture-action lecture-action--delete"
-                           href="{% url 'lectures:delete_lecture' lecture.pk %}">
-                            🗑️ Delete
-                        </a>
-
-                    </div>
-
-                </article>
-
-            {% endfor %}
+            </article>
 
         </div>
 
-    {% else %}
+    {% empty %}
 
-        <div class="lectures-empty">
+        <div class="col-12">
 
-            <div class="lectures-empty__icon">📚</div>
+            <div class="card lm-empty">
 
-            <h2>No Lectures Yet</h2>
+                <div class="card-body p-5">
 
-            <p>
-                You haven't uploaded any lectures yet.
-                Start building your smart study library!
-            </p>
+                    <span class="lm-icon lm-icon-lg mb-3">
+                        <i class="bi bi-collection-play"></i>
+                    </span>
 
-            <a href="{% url 'lectures:create_lecture' %}"
-               class="lectures-upload-btn">
-                ➕ Upload Your First Lecture
-            </a>
+                    <h2>No Lectures Yet</h2>
+
+                    <p class="text-body-secondary">
+                        Upload a lecture to start building your library.
+                    </p>
+
+                    <a href="{% url 'lectures:create_lecture' %}"
+                       class="btn btn-primary">
+
+                        Upload Your First Lecture
+
+                    </a>
+
+                </div>
+
+            </div>
 
         </div>
 
-    {% endif %}
+    {% endfor %}
 
 </div>
 

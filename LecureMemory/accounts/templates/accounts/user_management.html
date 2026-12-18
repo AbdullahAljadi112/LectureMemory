@@ -4,156 +4,206 @@
 
 {% block content %}
 
-<div class="pub-page">
+<div class="lm-page-head">
 
-    <header class="pub-header">
+    <div>
 
-        <div>
+        <h1>User Management</h1>
 
-            <h1>User Management</h1>
+        <p>Manage accounts and assign user permissions.</p>
 
-            <p>Manage accounts and assign user permissions.</p>
+    </div>
 
-        </div>
+    <span class="badge bg-body-secondary text-body border fs-6">
 
-        <div class="pub-counter">
+        {{ members|length }} users
 
-            <strong>{{ members|length }}</strong>
+    </span>
 
-            Registered Users
+</div>
 
-        </div>
+<div class="card">
 
-    </header>
+    <div class="table-responsive">
 
-    <div class="pub-grid">
+        <table class="table align-middle mb-0">
 
-        {% for member in members %}
+            <thead>
 
-            <article class="pub-card">
+                <tr>
 
-                <div class="pub-card-head">
+                    <th scope="col">User</th>
 
-                    <div class="pub-avatar">
+                    <th scope="col">Role</th>
 
-                        {{ member.username|first|upper }}
+                    <th scope="col">Status</th>
 
-                    </div>
+                    <th scope="col">Joined</th>
 
-                    {% if member.role == 'Admin' %}
+                    <th scope="col">Account Role</th>
 
-                        <span class="pub-status pub-status--admin">
-                            Admin
-                        </span>
+                </tr>
 
-                    {% elif member.role == 'Teacher' %}
+            </thead>
 
-                        <span class="pub-status pub-status--teacher">
-                            Teacher
-                        </span>
+            <tbody>
 
-                    {% else %}
+                {% for member in members %}
 
-                        <span class="pub-status pub-status--student">
-                            Student
-                        </span>
+                    <tr>
 
-                    {% endif %}
+                        <!-- User Information -->
 
-                </div>
+                        <td>
 
-                <h2 dir="auto">{{ member.username }}</h2>
+                            <div class="d-flex align-items-center gap-2">
 
-                <p class="pub-description">
+                                <span class="lm-avatar">
 
-                    {{ member.email|default:"No email address" }}
+                                    {{ member.username|first|upper }}
 
-                </p>
+                                </span>
 
-                <div class="pub-meta">
+                                <div>
 
-                    <div>
-                        <span>Account Status</span>
+                                    <strong>
 
-                        {% if member.is_active %}
+                                        {{ member.username }}
 
-                            <strong class="pub-text-success">
-                                Active
-                            </strong>
+                                    </strong>
 
-                        {% else %}
+                                    <div class="lm-meta">
 
-                            <strong class="pub-text-error">
-                                Inactive
-                            </strong>
+                                        {{ member.email|default:"No email address" }}
 
-                        {% endif %}
-                    </div>
+                                    </div>
 
-                    <div>
-                        <span>Joined</span>
-                        <strong>{{ member.date_joined|date:"M d, Y" }}</strong>
-                    </div>
+                                </div>
 
-                </div>
+                            </div>
 
-                <div class="pub-card-footer">
+                        </td>
 
-                    {% if member.role == 'Admin' %}
+                        <!-- Role -->
 
-                        <div class="pub-notice">
+                        <td>
 
-                            🔒 Protected administrator account
+                            <span class="lm-status lm-status--{{ member.role }}">
 
-                        </div>
+                                {{ member.role }}
 
-                    {% else %}
+                            </span>
 
-                        <form class="pub-role-form"
-                              method="POST"
-                              action="{% url 'accounts:update_user_role' member.pk %}">
+                        </td>
 
-                            {% csrf_token %}
+                        <!-- Status -->
 
-                            <label for="role-{{ member.pk }}">
-                                Account Role
-                            </label>
+                        <td>
 
-                            <select id="role-{{ member.pk }}" name="role">
+                            {% if member.is_active %}
 
-                                <option value="student"
-                                    {% if member.role == 'Student' %}selected{% endif %}>
-                                    Student
-                                </option>
+                                <span class="text-success">
 
-                                <option value="teacher"
-                                    {% if member.role == 'Teacher' %}selected{% endif %}>
-                                    Teacher
-                                </option>
+                                    Active
 
-                            </select>
+                                </span>
 
-                            <button type="submit" class="pub-btn">
-                                Save Changes
-                            </button>
+                            {% else %}
 
-                        </form>
+                                <span class="text-danger">
 
-                    {% endif %}
+                                    Inactive
 
-                </div>
+                                </span>
 
-            </article>
+                            {% endif %}
 
-        {% empty %}
+                        </td>
 
-            <div class="pub-empty">
+                        <!-- Date -->
 
-                <h2>No Users Found</h2>
+                        <td class="text-nowrap">
 
-            </div>
+                            {{ member.date_joined|date:"M d, Y" }}
 
-        {% endfor %}
+                        </td>
+
+                        <!-- Role Management -->
+
+                        <td>
+
+                            {% if member.role == 'Admin' %}
+
+                                <span class="lm-meta">
+
+                                    <i class="bi bi-lock me-1"></i>
+
+                                    Protected account
+
+                                </span>
+
+                            {% else %}
+
+                                <form method="POST"
+                                      action="{% url 'accounts:update_user_role' member.pk %}"
+                                      class="d-flex gap-2 align-items-center">
+
+                                    {% csrf_token %}
+
+                                    <select class="form-select form-select-sm"
+                                            id="role-{{ member.pk }}"
+                                            name="role"
+                                            aria-label="Role for {{ member.username }}">
+
+                                        <option value="student"
+                                                {% if member.role == 'Student' %}selected{% endif %}>
+
+                                            Student
+
+                                        </option>
+
+                                        <option value="teacher"
+                                                {% if member.role == 'Teacher' %}selected{% endif %}>
+
+                                            Teacher
+
+                                        </option>
+
+                                    </select>
+
+                                    <button class="btn btn-sm btn-primary text-nowrap"
+                                            type="submit">
+
+                                        Save
+
+                                    </button>
+
+                                </form>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="5"
+                            class="text-center text-body-secondary py-5">
+
+                            No users found.
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
 
     </div>
 

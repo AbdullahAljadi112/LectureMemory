@@ -1,65 +1,64 @@
-
 {% extends 'main/base.html' %}
 
 {% block title %}Delete Subject | LectureMemory{% endblock %}
 
 {% block content %}
 
-<div class="delete-subject-page">
+<div class="card lm-auth-card">
 
-    <div class="delete-subject-card">
+    <div class="card-body p-4 p-lg-5">
 
-        <div class="delete-warning-icon">
-            !
-        </div>
+        <span class="lm-icon lm-icon-lg bg-danger-subtle text-danger-emphasis mb-3">
 
-        <p class="eyebrow">SUBJECT MANAGEMENT</p>
+            <i class="bi bi-trash"></i>
+
+        </span>
 
         <h1>Delete Subject?</h1>
 
-       <p class="delete-description">
-    Are you sure you want to permanently delete this subject?
-    All associated lectures will also be deleted.
-</p>
+        <p>
 
-        <div class="delete-subject-info">
+            All associated lectures will also be deleted.
 
-            <span class="delete-info-icon">▤</span>
+        </p>
 
-            <div>
-                <small>SUBJECT NAME</small>
-                <strong>{{ subject.name }}</strong>
+        <div class="alert alert-danger">
 
-{% with lecture_count=subject.lectures.count %}
-    <span class="delete-lecture-count">
-        {{ lecture_count }} associated
-        lecture{{ lecture_count|pluralize }}
-    </span>
-{% endwith %}
-            </div>
+            <strong dir="auto">
 
-        </div>
+                {{ subject.name }}
 
-        <div class="delete-warning-message">
-            <span>⚠</span>
-            <p>
+            </strong>
+
+            <p class="mb-0">
+
+                {{ subject.lectures.count }}
+                associated lecture{{ subject.lectures.count|pluralize }}.
+
                 This action cannot be undone.
-                Please make sure you want to continue.
+
             </p>
+
         </div>
 
-        <form method="POST" class="delete-subject-actions">
+        <form method="POST"
+              class="d-flex flex-wrap gap-2">
 
             {% csrf_token %}
 
-            <a href="{% url 'subjects:subject_list' %}"
-               class="button button-secondary">
-                Cancel
-            </a>
+            <button class="btn btn-danger"
+                    type="submit">
 
-            <button type="submit" class="button delete-confirm-button">
                 Delete Subject
+
             </button>
+
+            <a class="btn btn-outline-secondary"
+               href="{% url 'subjects:subject_list' %}">
+
+                Cancel
+
+            </a>
 
         </form>
 

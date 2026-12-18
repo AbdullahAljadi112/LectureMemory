@@ -1,180 +1,229 @@
-
 {% extends 'main/base.html' %}
 
 {% block title %}My AI Quizzes | LectureMemory{% endblock %}
 
 {% block content %}
 
-<div class="lectures-page quiz-list-page">
+<!-- Page Header -->
 
-    <!-- Header -->
+<div class="lm-page-head">
 
-    <div class="lectures-header">
+    <div>
 
-        <div>
-            <h1>🧠 My AI Quizzes</h1>
-            <p>Test your knowledge with AI-generated lecture quizzes.</p>
-        </div>
+        <h1>My AI Quizzes</h1>
 
-        <a href="{% url 'quizzes:quiz_create' %}"
-           class="upload-btn">
-            ➕ Create New Quiz
-        </a>
+        <p>Practice and review your lecture knowledge.</p>
 
     </div>
 
+    <a class="btn btn-primary"
+       href="{% url 'quizzes:quiz_create' %}">
 
-    <!-- Quiz Cards -->
+        <i class="bi bi-plus-lg me-2"></i>
 
-    {% if quizzes %}
+        Create Quiz
 
-        <div class="lectures-grid">
+    </a>
 
-            {% for quiz in quizzes %}
+</div>
 
-                <div class="lecture-card quiz-card">
+<!-- Quizzes Grid -->
 
-                    <div class="lecture-icon">
-                        🧠
-                    </div>
+<div class="row g-3">
 
-                    <h2>{{ quiz.title }}</h2>
+    {% for quiz in quizzes %}
 
-                    <p class="lecture-meta">
-                        📚 {{ quiz.lecture.title }}
-                    </p>
+        <div class="col-sm-6 col-xl-4">
 
-                    <p class="lecture-meta">
-                        🔢 {{ quiz.question_count }} Questions
-                    </p>
+            <article class="card h-100">
 
-                    <p class="lecture-meta">
-                        📅 {{ quiz.created_at|date:"M d, Y" }}
-                    </p>
+                <div class="card-body d-flex flex-column">
 
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
 
-                    <!-- Status -->
+                        <span class="lm-icon">
 
-                    <div class="quiz-status-wrapper">
+                            <i class="bi bi-patch-question"></i>
 
-                        {% if quiz.status == 'ready' %}
+                        </span>
 
-                            <span class="quiz-status quiz-status-ready">
-                                🟣 Ready
-                            </span>
-
-                        {% elif quiz.status == 'completed' %}
-
-                            <span class="quiz-status quiz-status-completed">
-                                ✅ Completed
-                            </span>
-
-                        {% elif quiz.status == 'failed' %}
-
-                            <span class="quiz-status quiz-status-failed">
-                                ❌ Failed
-                            </span>
-
-                        {% elif quiz.status == 'generating' or quiz.status == 'in_progress' %}
-
-                            <span class="quiz-status quiz-status-processing">
-                                ⏳
-                                {% if quiz.status == 'generating' %}
-                                    Generating
-                                {% else %}
-                                    In Progress
-                                {% endif %}
-                            </span>
-
-                        {% endif %}
+                        {% include 'main/components/status.html' with state=quiz.status label=quiz.get_status_display only %}
 
                     </div>
 
+                    <h2 dir="auto" class="text-break">
 
-                    <!-- Score -->
+                        {{ quiz.title }}
+
+                    </h2>
+
+                    <p class="lm-meta text-break">
+
+                        <i class="bi bi-journal-bookmark me-1"></i>
+
+                        {{ quiz.lecture.title }}
+
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-3 lm-meta mb-3">
+
+                        <span>
+
+                            <i class="bi bi-list-check me-1"></i>
+
+                            {{ quiz.question_count }} Questions
+
+                        </span>
+
+                        <span>
+
+                            <i class="bi bi-calendar3 me-1"></i>
+
+                            {{ quiz.created_at|date:"M d, Y" }}
+
+                        </span>
+
+                    </div>
+
+                    <!-- Completed Quiz -->
 
                     {% if quiz.status == 'completed' %}
 
-                        <div class="quiz-score-preview">
-                            🏆 Score:
-                            <strong>{{ quiz.score }} / {{ quiz.question_count }}</strong>
+                        <div class="border rounded-3 p-3 mt-auto">
 
-                            <span>
-                                ({{ quiz.percentage }}%)
+                            <span class="lm-meta">
+
+                                Quiz Score
+
                             </span>
+
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+
+                                <strong class="lm-metric">
+
+                                    {{ quiz.percentage }}%
+
+                                </strong>
+
+                                <span>
+
+                                    {{ quiz.score }} / {{ quiz.question_count }}
+
+                                </span>
+
+                            </div>
+
+                            <progress value="{{ quiz.percentage }}"
+                                      max="100"
+                                      aria-label="Quiz score">
+                            </progress>
+
                         </div>
 
                     {% endif %}
 
-
-                    <!-- Error -->
+                    <!-- Failed Quiz -->
 
                     {% if quiz.status == 'failed' %}
 
-                        <div class="quiz-error">
-                            ⚠️ {{ quiz.error_message|default:"Quiz generation failed." }}
+                        <div class="alert alert-danger mt-auto mb-0">
+
+                            {{ quiz.error_message|default:"Quiz generation failed." }}
+
                         </div>
 
                     {% endif %}
 
+                </div>
 
-                    <!-- Actions -->
+                <!-- Quiz Actions -->
 
-                    <div class="lecture-actions">
+                <div class="card-footer">
 
-                        {% if quiz.status == 'ready' or quiz.status == 'completed' %}
+                    {% if quiz.status == 'ready' or quiz.status == 'completed' %}
 
-                            <a href="{% url 'quizzes:quiz_detail' quiz.pk %}">
-                                👁️ View Quiz
-                            </a>
+                        <a href="{% url 'quizzes:quiz_detail' quiz.pk %}"
+                           class="btn btn-primary w-100">
 
-                        {% elif quiz.status == 'generating' or quiz.status == 'in_progress' %}
+                            {% if quiz.status == 'completed' %}
 
-                            <span class="quiz-waiting">
-                                ⏳ Please wait...
-                            </span>
+                                Review Quiz
 
-                        {% elif quiz.status == 'failed' %}
+                            {% else %}
 
-                            <a href="{% url 'quizzes:quiz_create' %}">
-                                🔄 Try Again
-                            </a>
+                                Start Quiz
 
-                        {% endif %}
+                            {% endif %}
 
-                    </div>
+                            <i class="bi bi-arrow-right ms-1"></i>
+
+                        </a>
+
+                    {% elif quiz.status == 'generating' or quiz.status == 'in_progress' %}
+
+                        <span class="lm-meta">
+
+                            <i class="bi bi-hourglass-split me-1"></i>
+
+                            Please wait...
+
+                        </span>
+
+                    {% elif quiz.status == 'failed' %}
+
+                        <a href="{% url 'quizzes:quiz_create' %}"
+                           class="btn btn-outline-primary w-100">
+
+                            Try Again
+
+                        </a>
+
+                    {% endif %}
 
                 </div>
 
-            {% endfor %}
+            </article>
 
         </div>
 
-    {% else %}
+    {% empty %}
 
         <!-- Empty State -->
 
-        <div class="empty-state">
+        <div class="col-12">
 
-            <div class="empty-icon">
-                🧠
+            <div class="card lm-empty">
+
+                <div class="card-body p-5">
+
+                    <span class="lm-icon lm-icon-lg mb-3">
+
+                        <i class="bi bi-patch-question"></i>
+
+                    </span>
+
+                    <h2>No Quizzes Yet</h2>
+
+                    <p class="text-body-secondary">
+
+                        Generate a quiz from your lecture to test your knowledge.
+
+                    </p>
+
+                    <a href="{% url 'quizzes:quiz_create' %}"
+                       class="btn btn-primary">
+
+                        Create Your First Quiz
+
+                    </a>
+
+                </div>
+
             </div>
-
-            <h2>No Quizzes Yet</h2>
-
-            <p>
-                You haven't created any AI quizzes yet.
-                Generate your first quiz and test your knowledge!
-            </p>
-
-            <a href="{% url 'quizzes:quiz_create' %}"
-               class="upload-btn">
-                ➕ Create Your First Quiz
-            </a>
 
         </div>
 
-    {% endif %}
+    {% endfor %}
 
 </div>
 

@@ -4,155 +4,172 @@
 
 {% block content %}
 
-<div class="lecture-search-page">
+<div class="lm-page-head">
 
-    <div class="mb-4">
+    <div>
 
         <h1>Search Results</h1>
 
-        {% if search_query %}
+        <p>
 
-            <p>
+            {% if search_query %}
+
                 {{ results_count }} result{{ results_count|pluralize }}
                 found for "{{ search_query }}"
-            </p>
 
-        {% else %}
+            {% else %}
 
-            <p>Enter a lecture title, subject or description.</p>
+                Search by lecture title, subject or description.
 
-        {% endif %}
+            {% endif %}
+
+        </p>
 
     </div>
 
-    {% if page_obj.object_list %}
+</div>
 
-        <div class="row g-4">
+{% if page_obj.object_list %}
 
-            {% for lecture in page_obj %}
+    <div class="row g-3">
 
-                <div class="col-12 col-md-6 col-xl-4">
+        {% for lecture in page_obj %}
 
-                    <article class="card search-result-card h-100 p-4 rounded-4">
+            <div class="col-sm-6 col-xl-4">
 
-                        <div class="d-flex justify-content-between align-items-center mb-3">
+                <article class="card h-100">
 
-                            <span class="search-result-icon">
-                                &#9655;
+                    <div class="card-body">
+
+                        <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+
+                            <span class="lm-icon">
+
+                                <i class="bi bi-journal-richtext"></i>
+
                             </span>
 
-                            {% if lecture.publication_status == 'published' %}
-
-                                <span class="badge text-bg-success">
-                                    Published
-                                </span>
-
-                            {% elif lecture.publication_status == 'pending' %}
-
-                                <span class="badge text-bg-warning">
-                                    Pending
-                                </span>
-
-                            {% elif lecture.publication_status == 'rejected' %}
-
-                                <span class="badge text-bg-danger">
-                                    Rejected
-                                </span>
-
-                            {% else %}
-
-                                <span class="badge text-bg-secondary">
-                                    Private
-                                </span>
-
-                            {% endif %}
+                            {% include 'main/components/status.html' with state=lecture.publication_status label=lecture.get_publication_status_display only %}
 
                         </div>
 
-                        <h3 dir="auto">{{ lecture.title }}</h3>
+                        <h2 dir="auto"
+                            class="text-break">
 
-                        <p>
-                            Subject: {{ lecture.subject.name }}
+                            {{ lecture.title }}
+
+                        </h2>
+
+                        <p class="lm-meta">
+
+                            {{ lecture.subject.name }}
+                            ·
+                            {{ lecture.user.username }}
+
                         </p>
 
-                        <p dir="auto">
+                        <p dir="auto"
+                           class="text-body-secondary mb-3">
+
                             {{ lecture.description|default:"No description"|truncatewords:20 }}
+
                         </p>
 
-                        <p>
-                            Uploaded by {{ lecture.user.username }}
-                        </p>
+                        {% include 'main/components/files.html' %}
 
-                        <a class="search-result-btn mt-auto"
+                    </div>
+
+                    <div class="card-footer">
+
+                        <a class="btn btn-outline-primary w-100"
                            href="{% url 'lectures:lecture_detail' lecture.pk %}">
 
-                            View Lecture &rarr;
+                            View Lecture
+
+                            <i class="bi bi-arrow-right ms-1"></i>
 
                         </a>
 
-                    </article>
+                    </div>
 
-                </div>
-
-            {% endfor %}
-
-        </div>
-
-        {% if page_obj.has_other_pages %}
-
-            <div class="d-flex justify-content-center align-items-center gap-3 mt-4">
-
-                {% if page_obj.has_previous %}
-
-                    <a class="search-result-btn"
-                       href="?q={{ search_query|urlencode }}&page={{ page_obj.previous_page_number }}">
-
-                        Previous
-
-                    </a>
-
-                {% endif %}
-
-                <span>
-                    {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
-                </span>
-
-                {% if page_obj.has_next %}
-
-                    <a class="search-result-btn"
-                       href="?q={{ search_query|urlencode }}&page={{ page_obj.next_page_number }}">
-
-                        Next
-
-                    </a>
-
-                {% endif %}
+                </article>
 
             </div>
 
-        {% endif %}
+        {% endfor %}
 
-    {% else %}
+    </div>
 
-        <div class="search-empty text-center p-5 rounded-4">
+    {% if page_obj.has_other_pages %}
 
-            <div class="search-empty-icon">&#8981;</div>
+        <nav class="d-flex justify-content-center align-items-center gap-3 mt-4"
+             aria-label="Search pagination">
+
+            {% if page_obj.has_previous %}
+
+                <a class="btn btn-sm btn-outline-primary"
+                   href="?q={{ search_query|urlencode }}&amp;page={{ page_obj.previous_page_number }}">
+
+                    Previous
+
+                </a>
+
+            {% endif %}
+
+            <span>
+
+                {{ page_obj.number }}
+                /
+                {{ page_obj.paginator.num_pages }}
+
+            </span>
+
+            {% if page_obj.has_next %}
+
+                <a class="btn btn-sm btn-outline-primary"
+                   href="?q={{ search_query|urlencode }}&amp;page={{ page_obj.next_page_number }}">
+
+                    Next
+
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+    {% endif %}
+
+{% else %}
+
+    <div class="card lm-empty">
+
+        <div class="card-body p-5">
+
+            <span class="lm-icon lm-icon-lg mb-3">
+
+                <i class="bi bi-search"></i>
+
+            </span>
 
             <h2>No Lectures Found</h2>
 
-            <p>Try another lecture title or subject name.</p>
+            <p class="text-body-secondary">
 
-            <a href="{% url 'lectures:lecture_list' %}"
-               class="search-result-btn">
+                Try another lecture title or subject.
 
-                Back to Lectures
+            </p>
+
+            <a class="btn btn-outline-primary"
+               href="{% url 'lectures:lecture_list' %}">
+
+                My Lectures
 
             </a>
 
         </div>
 
-    {% endif %}
+    </div>
 
-</div>
+{% endif %}
 
 {% endblock %}

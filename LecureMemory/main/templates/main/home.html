@@ -1,125 +1,415 @@
-
 {% extends 'main/base.html' %}
 {% load static %}
 
-{% block title %}
-Home | LectureMemory
-{% endblock %}
+{% block title %}Overview | LectureMemory{% endblock %}
 
 {% block content %}
 
-<div class="lm-home">
+<!-- Hero Section -->
 
-    <section class="lm-hero">
+<section class="card lm-hero-panel mb-4">
 
-        <!-- Animated MP4 Logo -->
+    <div class="card-body p-4 p-xl-5">
 
-        <div class="lm-logo">
+        <div class="row align-items-center g-4">
 
-            <video autoplay
-                   muted
-                   loop
-                   playsinline
-                   preload="auto"
-                   aria-hidden="true">
+            <div class="col-md-8">
 
-                <source
-                    src="{% static 'main/videos/lecturememory_logo.mp4.mp4' %}"
-                    type="video/mp4">
+                <span class="d-inline-flex gap-2 align-items-center small fw-semibold mb-3">
 
-            </video>
+                    <i class="bi bi-stars"></i>
+
+                    AI-powered learning
+
+                </span>
+
+                <h1 class="display-5 fw-bold mb-3">
+                    Create a smarter lecture.
+                </h1>
+
+                <p class="lead mb-4">
+                    Turn lecture slides and recordings into enhanced
+                    study materials, clear explanations, and quizzes
+                    tailored to your learning.
+                </p>
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    {% if user.is_authenticated %}
+
+                        <a class="btn btn-light"
+                           href="{% url 'lectures:create_lecture' %}">
+
+                            <i class="bi bi-cloud-upload me-2"></i>
+                            Upload Lecture
+
+                        </a>
+
+                        <a class="btn btn-outline-light"
+                           href="{% url 'lectures:lecture_list' %}">
+
+                            My Lectures
+                            <i class="bi bi-arrow-right ms-1"></i>
+
+                        </a>
+
+                    {% else %}
+
+                        <a class="btn btn-light"
+                           href="{% url 'accounts:register' %}">
+
+                            Create Account
+                            <i class="bi bi-arrow-right ms-1"></i>
+
+                        </a>
+
+                        <a class="btn btn-outline-light"
+                           href="{% url 'accounts:login' %}">
+
+                            Sign In
+
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <!-- Logo Video -->
+
+            <div class="col-md-4 d-flex justify-content-center align-items-center">
+
+                <div class="ratio ratio-1x1 rounded-4 overflow-hidden shadow-lg"
+                     style="max-width: 240px;">
+
+                    <video autoplay
+                           muted
+                           loop
+                           playsinline
+                           class="w-100 h-100 object-fit-cover">
+
+                        <source src="{% static 'main/videos/lecturememory_logo.mp4.mp4' %}"
+                                type="video/mp4">
+
+                    </video>
+
+                </div>
+
+            </div>
 
         </div>
 
-        <p class="eyebrow">
-            AI-POWERED LEARNING
-        </p>
+    </div>
 
-        <h1>Lecture<span>Memory</span></h1>
+</section>
 
-        <p class="lm-tagline">
-            Create a smarter lecture.
-        </p>
+{% if user.is_authenticated %}
 
-        <p class="lm-description">
-            Upload your materials. Let AI connect the dots.
-            Turn lecture recordings and PDFs into
-            enhanced study materials.
-        </p>
+<!-- Workspace -->
 
-        <div class="lm-actions">
+<section class="mb-4">
 
-            {% if user.is_authenticated %}
+    <h2 class="mb-3">
+        Your learning workspace
+    </h2>
 
-                <a class="button button-primary"
-                   href="{% url 'lectures:lecture_list' %}">
-                    Get Started &rarr;
-                </a>
+    <div class="row g-3">
 
-            {% else %}
+        <!-- My Subjects -->
 
-                <a class="button button-primary"
-                   href="{% url 'accounts:login' %}">
-                    Get Started &rarr;
-                </a>
+        <div class="col-sm-6 col-xl-3">
 
-            {% endif %}
+            <a href="{% url 'subjects:subject_list' %}"
+               class="card lm-link-card h-100">
 
-            <a class="button button-secondary"
-               href="#lm-showcase">
-                How it works
+                <div class="card-body">
+
+                    <span class="lm-icon mb-3">
+                        <i class="bi bi-journal-bookmark"></i>
+                    </span>
+
+                    <h3>My Subjects</h3>
+
+                    <p class="lm-meta mb-0">
+                        Organize your courses.
+                    </p>
+
+                </div>
+
+            </a>
+
+        </div>
+
+        <!-- Public Lectures -->
+
+        <div class="col-sm-6 col-xl-3">
+
+            <a href="{% url 'lectures:public_lectures' %}"
+               class="card lm-link-card h-100">
+
+                <div class="card-body">
+
+                    <span class="lm-icon mb-3">
+                        <i class="bi bi-collection-play"></i>
+                    </span>
+
+                    <h3>Public Lectures</h3>
+
+                    <p class="lm-meta mb-0">
+                        Discover shared materials.
+                    </p>
+
+                </div>
+
+            </a>
+
+        </div>
+
+        <!-- AI Processing -->
+
+        <div class="col-sm-6 col-xl-3">
+
+            <a href="{% url 'processing:processing_list' %}"
+               class="card lm-link-card h-100">
+
+                <div class="card-body">
+
+                    <span class="lm-icon mb-3">
+                        <i class="bi bi-cpu"></i>
+                    </span>
+
+                    <h3>AI Processing</h3>
+
+                    <p class="lm-meta mb-0">
+                        Track lecture enhancement.
+                    </p>
+
+                </div>
+
+            </a>
+
+        </div>
+
+        <!-- AI Quizzes -->
+
+        <div class="col-sm-6 col-xl-3">
+
+            <a href="{% url 'quizzes:quiz_list' %}"
+               class="card lm-link-card h-100">
+
+                <div class="card-body">
+
+                    <span class="lm-icon mb-3">
+                        <i class="bi bi-patch-question"></i>
+                    </span>
+
+                    <h3>AI Quizzes</h3>
+
+                    <p class="lm-meta mb-0">
+                        Practice your knowledge.
+                    </p>
+
+                </div>
+
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Teacher and Admin -->
+
+{% if can_review_publications %}
+
+    <section class="card mb-4">
+
+        <div class="card-body d-flex align-items-center flex-wrap gap-3">
+
+            <span class="lm-icon">
+                <i class="bi bi-clipboard-check"></i>
+            </span>
+
+            <div class="flex-grow-1">
+
+                <h2 class="mb-1">
+                    Publication Reviews
+                </h2>
+
+                <p class="lm-meta mb-0">
+                    Review submissions before sharing them with learners.
+                </p>
+
+            </div>
+
+            <a class="btn btn-outline-primary"
+               href="{% url 'lectures:publication_requests' %}">
+
+                Review Requests
+                <i class="bi bi-arrow-right ms-1"></i>
+
             </a>
 
         </div>
 
     </section>
 
-    <!-- ANIMATED SHOWCASE -->
+<!-- Student -->
 
-    <section class="lm-showcase" id="lm-showcase">
+{% elif current_user_role == 'Student' %}
 
-        <p class="eyebrow">
-            FROM LECTURES TO KNOWLEDGE
-        </p>
+    <section class="card mb-4">
 
-        <h2>Experience the power of AI</h2>
+        <div class="card-body d-flex align-items-center flex-wrap gap-3">
 
-        <p>Four steps to smarter learning.</p>
+            <span class="lm-icon">
+                <i class="bi bi-send"></i>
+            </span>
 
-        <div class="lm-screen">
+            <div class="flex-grow-1">
 
-            <div class="lm-flow">
+                <h2 class="mb-1">
+                    Share Your Knowledge
+                </h2>
 
-                <div class="lm-step">
-                    <strong>01</strong>
-                    <span>Upload PDF &amp; Video</span>
-                </div>
-
-                <div class="lm-step">
-                    <strong>02</strong>
-                    <span>Transcribe</span>
-                </div>
-
-                <div class="lm-step">
-                    <strong>03</strong>
-                    <span>AI Analysis</span>
-                </div>
-
-                <div class="lm-step">
-                    <strong>04</strong>
-                    <span>Enhanced PDF</span>
-                </div>
+                <p class="lm-meta mb-0">
+                    Track your lecture publication requests.
+                </p>
 
             </div>
 
-            <div class="lm-progress"
-                 aria-hidden="true">
-            </div>
+            <a class="btn btn-outline-primary"
+               href="{% url 'lectures:my_requests' %}">
+
+                My Requests
+                <i class="bi bi-arrow-right ms-1"></i>
+
+            </a>
 
         </div>
 
     </section>
 
-</div>
+{% endif %}
+
+{% endif %}
+
+<!-- How It Works -->
+
+<section class="card" id="lm-showcase">
+
+    <div class="card-body p-4">
+
+        <h2>How It Works</h2>
+
+        <p class="text-body-secondary mb-4">
+            From your lecture materials to a study-ready document.
+        </p>
+
+        <div class="row g-4">
+
+            <!-- Upload -->
+
+            <div class="col-sm-6 col-xl-3">
+
+                <div class="d-flex gap-3 align-items-start">
+
+                    <span class="lm-icon">
+                        <i class="bi bi-cloud-upload"></i>
+                    </span>
+
+                    <div>
+
+                        <h3>Upload</h3>
+
+                        <p class="lm-meta mb-0">
+                            Add a PDF or recording.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Extract -->
+
+            <div class="col-sm-6 col-xl-3">
+
+                <div class="d-flex gap-3 align-items-start">
+
+                    <span class="lm-icon">
+                        <i class="bi bi-soundwave"></i>
+                    </span>
+
+                    <div>
+
+                        <h3>Extract</h3>
+
+                        <p class="lm-meta mb-0">
+                            Capture text and spoken explanations.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Analyze -->
+
+            <div class="col-sm-6 col-xl-3">
+
+                <div class="d-flex gap-3 align-items-start">
+
+                    <span class="lm-icon">
+                        <i class="bi bi-stars"></i>
+                    </span>
+
+                    <div>
+
+                        <h3>Analyze</h3>
+
+                        <p class="lm-meta mb-0">
+                            Identify key insights and examples.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Study -->
+
+            <div class="col-sm-6 col-xl-3">
+
+                <div class="d-flex gap-3 align-items-start">
+
+                    <span class="lm-icon">
+                        <i class="bi bi-file-earmark-pdf"></i>
+                    </span>
+
+                    <div>
+
+                        <h3>Study</h3>
+
+                        <p class="lm-meta mb-0">
+                            Download the enhanced PDF.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
 
 {% endblock %}

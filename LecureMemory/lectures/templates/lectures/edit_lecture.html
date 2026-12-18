@@ -1,66 +1,71 @@
-
 {% extends 'main/base.html' %}
 
 {% block title %}Edit Lecture | LectureMemory{% endblock %}
 
 {% block content %}
 
-<h1>Edit Lecture</h1>
-
-<p>Update {{ lecture.title }}</p>
-
-<p>Keep or upload at least one file: a PDF or a video.</p>
-
-<form method="POST" enctype="multipart/form-data">
-
-    {% csrf_token %}
-
-    {{ form.non_field_errors }}
+<div class="lm-page-head">
 
     <div>
-        <label>Subject</label>
-        {{ form.subject }}
-        {{ form.subject.errors }}
+
+        <h1>Edit Lecture</h1>
+
+        <p dir="auto">{{ lecture.title }}</p>
+
     </div>
 
-    <div>
-        <label>Title</label>
-        {{ form.title }}
-        {{ form.title.errors }}
+    <a href="{% url 'lectures:lecture_detail' lecture.pk %}"
+       class="btn btn-outline-secondary">
+
+        <i class="bi bi-arrow-left me-2"></i>
+
+        Lecture Details
+
+    </a>
+
+</div>
+
+<div class="card lm-form-card">
+
+    <div class="card-body p-4">
+
+        <div class="alert alert-info">
+
+            <i class="bi bi-info-circle me-2"></i>
+
+            Keep or upload at least one file: a PDF or a lecture video.
+
+        </div>
+
+        <form method="POST"
+              enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            {% include 'main/components/form_fields.html' %}
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+
+                <button class="btn btn-primary"
+                        type="submit">
+
+                    Save Changes
+
+                </button>
+
+                <a class="btn btn-outline-secondary"
+                   href="{% url 'lectures:lecture_detail' lecture.pk %}">
+
+                    Cancel
+
+                </a>
+
+            </div>
+
+        </form>
+
     </div>
 
-    <div>
-        <label>Description</label>
-        {{ form.description }}
-        {{ form.description.errors }}
-    </div>
-
-    <div>
-        <label>PDF File</label>
-
-        {{ form.pdf_file }}
-
-        <small>{{ form.pdf_file.help_text }}</small>
-
-        {{ form.pdf_file.errors }}
-    </div>
-
-    <div>
-        <label>Video File</label>
-
-        {{ form.video_file }}
-
-        <small>{{ form.video_file.help_text }}</small>
-
-        {{ form.video_file.errors }}
-    </div>
-
-    <button type="submit">Save Changes</button>
-
-</form>
-
-<a href="{% url 'lectures:lecture_detail' lecture.pk %}">
-    Cancel
-</a>
+</div>
 
 {% endblock %}

@@ -4,169 +4,213 @@
 
 {% block content %}
 
-<div class="lecture-detail-page ld-page">
+<!-- Back Button -->
 
-    <!-- Back Navigation -->
+<div class="mb-3">
 
-    <div class="ld-navigation">
+    {% if can_manage %}
 
-        {% if can_manage %}
+        <a href="{% url 'lectures:lecture_list' %}"
+           class="btn btn-sm btn-outline-secondary">
 
-            <a href="{% url 'lectures:lecture_list' %}">
-                &larr; Back to Lectures
-            </a>
+            <i class="bi bi-arrow-left me-1"></i>
+            My Lectures
 
-        {% elif can_review %}
+        </a>
 
-            <a href="{% url 'lectures:publication_requests' %}">
-                &larr; Back to Publication Requests
-            </a>
+    {% elif can_review %}
 
-        {% else %}
+        <a href="{% url 'lectures:publication_requests' %}"
+           class="btn btn-sm btn-outline-secondary">
 
-            <a href="{% url 'lectures:public_lectures' %}">
-                &larr; Back to Public Lectures
-            </a>
+            <i class="bi bi-arrow-left me-1"></i>
+            Publication Requests
 
-        {% endif %}
+        </a>
 
-    </div>
+    {% else %}
 
+        <a href="{% url 'lectures:public_lectures' %}"
+           class="btn btn-sm btn-outline-secondary">
 
-    <!-- Lecture Overview -->
+            <i class="bi bi-arrow-left me-1"></i>
+            Public Lectures
 
-    <section class="ld-hero">
+        </a>
 
-        <div class="ld-hero-heading">
+    {% endif %}
 
-            <span class="ld-hero-icon">
-                &#128218;
-            </span>
+</div>
 
-            <div>
+<!-- Lecture Information -->
 
-                <h1 dir="auto">{{ lecture.title }}</h1>
+<section class="card mb-4">
 
-                <p>Lecture Details</p>
+    <div class="card-body p-4">
 
-            </div>
+        <div class="d-flex align-items-start gap-3 mb-4">
 
-        </div>
+            <span class="lm-icon lm-icon-lg">
 
-
-        <div class="ld-meta-grid">
-
-            <div class="ld-meta-item">
-
-                <span>Subject</span>
-
-                <strong dir="auto">{{ lecture.subject.name }}</strong>
-
-            </div>
-
-            <div class="ld-meta-item">
-
-                <span>Uploaded by</span>
-
-                <strong>{{ lecture.user.username }}</strong>
-
-            </div>
-
-            <div class="ld-meta-item">
-
-                <span>Created</span>
-
-                <strong>{{ lecture.created_at|date:"M d, Y" }}</strong>
-
-            </div>
-
-        </div>
-
-
-        <div class="ld-description">
-
-            <h3>Description</h3>
-
-            <p dir="auto">
-                {{ lecture.description|default:"No description provided." }}
-            </p>
-
-        </div>
-
-    </section>
-
-
-    <!-- Publication and Processing -->
-
-    <div class="ld-overview-grid">
-
-        <!-- Publication Status -->
-
-        <section class="ld-card">
-
-            <div class="ld-card-heading">
-
-                <span class="ld-section-icon">&#127760;</span>
-
-                <h2>Publication Status</h2>
-
-            </div>
-
-            <span class="ld-chip ld-chip--{{ lecture.publication_status }}">
-
-                {{ lecture.get_publication_status_display }}
+                <i class="bi bi-journal-richtext"></i>
 
             </span>
 
+            <div class="min-w-0">
 
-            {% if lecture.publication_status == 'published' %}
+                <h1 dir="auto" class="mb-1">
 
-                <p class="ld-muted">
-                    This lecture is available to all registered users.
+                    {{ lecture.title }}
+
+                </h1>
+
+                <p class="lm-meta mb-0">
+                    Lecture Details
                 </p>
 
-            {% elif lecture.publication_status == 'pending' %}
+            </div>
 
-                <p class="ld-muted">
-                    Your lecture is waiting for teacher approval.
-                </p>
+        </div>
 
-            {% elif lecture.publication_status == 'rejected' %}
+        <div class="row g-3 mb-4">
 
-                <div class="ld-error">
+            <div class="col-sm-4">
 
-                    <strong>Rejection Reason</strong>
+                <div class="border rounded-3 p-3 h-100">
 
-                    <p dir="auto">
-                        {{ lecture.publication_rejection_reason }}
-                    </p>
+                    <span class="lm-meta d-block">Subject</span>
+
+                    <strong dir="auto" class="text-break">
+
+                        {{ lecture.subject.name }}
+
+                    </strong>
 
                 </div>
 
-            {% else %}
+            </div>
 
-                <p class="ld-muted">
-                    This lecture is private.
-                </p>
+            <div class="col-sm-4">
 
-            {% endif %}
+                <div class="border rounded-3 p-3 h-100">
 
+                    <span class="lm-meta d-block">Uploaded by</span>
 
-            <!-- Publication Actions -->
+                    <strong class="text-break">
 
-            {% if can_manage %}
+                        {{ lecture.user.username }}
 
-                <div class="ld-card-actions">
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="col-sm-4">
+
+                <div class="border rounded-3 p-3 h-100">
+
+                    <span class="lm-meta d-block">Created</span>
+
+                    <strong>
+
+                        {{ lecture.created_at|date:"M d, Y" }}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <h2>Description</h2>
+
+        <p class="text-body-secondary mb-0" dir="auto">
+
+            {{ lecture.description|default:"No description provided."|linebreaksbr }}
+
+        </p>
+
+    </div>
+
+</section>
+
+<!-- Publication and Processing -->
+
+<div class="row g-3 mb-4">
+
+    <div class="{% if is_owner %}col-lg-6{% else %}col-12{% endif %}">
+
+        <section class="card h-100">
+
+            <div class="card-body p-4 d-flex flex-column">
+
+                <div class="d-flex gap-2 align-items-center justify-content-between flex-wrap mb-3">
+
+                    <h2 class="mb-0">
+
+                        <i class="bi bi-globe2 me-2"></i>
+                        Publication Status
+
+                    </h2>
+
+                    {% include 'main/components/status.html' with state=lecture.publication_status label=lecture.get_publication_status_display only %}
+
+                </div>
+
+                {% if lecture.publication_status == 'published' %}
+
+                    <p class="text-body-secondary">
+                        Available to registered users.
+                    </p>
+
+                {% elif lecture.publication_status == 'pending' %}
+
+                    <p class="text-body-secondary">
+                        Waiting for teacher approval.
+                    </p>
+
+                {% elif lecture.publication_status == 'rejected' %}
+
+                    <div class="alert alert-danger">
+
+                        <strong>Rejection Reason</strong>
+
+                        <p dir="auto" class="mb-0">
+
+                            {{ lecture.publication_rejection_reason }}
+
+                        </p>
+
+                    </div>
+
+                {% else %}
+
+                    <p class="text-body-secondary">
+
+                        Only authorized users can view this private lecture.
+
+                    </p>
+
+                {% endif %}
+
+                <!-- Publication Actions -->
+
+                {% if can_manage %}
 
                     {% if lecture.publication_status == 'private' or lecture.publication_status == 'rejected' %}
 
                         <form method="POST"
-                              class="ld-form"
-                              action="{% url 'lectures:request_publication' lecture.pk %}">
+                              action="{% url 'lectures:request_publication' lecture.pk %}"
+                              class="mt-auto">
 
                             {% csrf_token %}
 
-                            <button type="submit" class="ld-btn ld-btn-primary">
+                            <button type="submit"
+                                    class="btn btn-primary">
+
+                                <i class="bi bi-send me-2"></i>
 
                                 {% if can_publish_directly %}
 
@@ -185,12 +229,13 @@
                     {% elif lecture.publication_status == 'pending' or lecture.publication_status == 'published' %}
 
                         <form method="POST"
-                              class="ld-form"
-                              action="{% url 'lectures:withdraw_publication' lecture.pk %}">
+                              action="{% url 'lectures:withdraw_publication' lecture.pk %}"
+                              class="mt-auto">
 
                             {% csrf_token %}
 
-                            <button type="submit" class="ld-btn ld-btn-secondary">
+                            <button type="submit"
+                                    class="btn btn-outline-secondary">
 
                                 {% if lecture.publication_status == 'pending' %}
 
@@ -198,7 +243,7 @@
 
                                 {% else %}
 
-                                    &#128274; Make Private
+                                    Make Private
 
                                 {% endif %}
 
@@ -208,131 +253,140 @@
 
                     {% endif %}
 
-                </div>
+                {% endif %}
 
-            {% endif %}
+            </div>
 
         </section>
 
+    </div>
 
-        <!-- Private AI Processing -->
+    <!-- AI Processing -->
 
-        {% if is_owner %}
+    {% if is_owner %}
 
-            <section class="ld-card">
+        <div class="col-lg-6">
 
-                <div class="ld-card-heading">
+            <section class="card h-100">
 
-                    <span class="ld-section-icon">&#10023;</span>
+                <div class="card-body p-4 d-flex flex-column">
 
-                    <h2>AI Processing</h2>
+                    <div class="d-flex gap-2 align-items-center justify-content-between flex-wrap mb-3">
 
-                </div>
+                        <h2 class="mb-0">
 
-                <span class="ld-chip ld-ai--{{ lecture.status }}">
+                            <i class="bi bi-stars me-2"></i>
+                            AI Processing
 
-                    {{ lecture.get_status_display }}
+                        </h2>
 
-                </span>
-
-                {% if lecture.processing_job %}
-
-                    <p class="ld-muted">
-
-                        View your AI analysis and enhanced lecture document.
-
-                    </p>
-
-                    <div class="ld-card-actions">
-
-                        <a href="{% url 'processing:processing_detail' lecture.processing_job.pk %}"
-                           class="ld-btn ld-btn-primary">
-
-                            View Processing Details &rarr;
-
-                        </a>
+                        {% include 'main/components/status.html' with state=lecture.status label=lecture.get_status_display only %}
 
                     </div>
 
-                {% elif pdf_available or video_available %}
+                    {% if lecture.processing_job %}
 
-                    <p class="ld-muted">
-                        Enhance your lecture using AI.
-                    </p>
+                        <p class="text-body-secondary">
 
-                    <div class="ld-card-actions">
+                            View the progress and AI-generated results.
+
+                        </p>
+
+                        <div class="mt-auto">
+
+                            <a href="{% url 'processing:processing_detail' lecture.processing_job.pk %}"
+                               class="btn btn-primary">
+
+                                Processing Details
+                                <i class="bi bi-arrow-right ms-1"></i>
+
+                            </a>
+
+                        </div>
+
+                    {% elif pdf_available or video_available %}
+
+                        <p class="text-body-secondary">
+
+                            Enhance your lecture with AI.
+
+                        </p>
 
                         <form method="POST"
-                              class="ld-form"
-                              action="{% url 'processing:start_processing' lecture.pk %}">
+                              action="{% url 'processing:start_processing' lecture.pk %}"
+                              class="mt-auto">
 
                             {% csrf_token %}
 
-                            <button type="submit" class="ld-btn ld-btn-primary">
+                            <button type="submit"
+                                    class="btn btn-primary">
 
-                                &#10023; Start AI Processing
+                                <i class="bi bi-stars me-2"></i>
+                                Start AI Processing
 
                             </button>
 
                         </form>
 
-                    </div>
+                    {% else %}
 
-                {% else %}
+                        <p class="text-body-secondary mb-0">
 
-                    <p class="ld-muted">
+                            Upload at least one available file before processing.
 
-                        Please upload at least one available file before processing.
+                        </p>
 
-                    </p>
+                    {% endif %}
 
-                {% endif %}
+                </div>
 
             </section>
 
-        {% endif %}
-
-    </div>
-
-
-    <!-- Original Files -->
-
-    <section class="ld-card">
-
-        <div class="ld-card-heading">
-
-            <span class="ld-section-icon">&#128193;</span>
-
-            <h2>Original Files</h2>
-
         </div>
 
+    {% endif %}
+
+</div>
+
+<!-- Original Files -->
+
+<section class="card mb-4">
+
+    <div class="card-body p-4">
+
+        <h2 class="mb-3">Original Files</h2>
 
         <!-- PDF File -->
 
-        <div class="ld-file-row">
+        <div class="d-flex flex-wrap align-items-center gap-3 py-3 border-bottom">
 
-            <span class="ld-file-icon ld-file-pdf">PDF</span>
+            <span class="lm-icon bg-danger-subtle text-danger-emphasis">
 
-            <div class="ld-file-info">
+                <i class="bi bi-file-earmark-pdf"></i>
 
-                <h3>Lecture PDF</h3>
+            </span>
 
-                {% if pdf_available %}
+            <div class="flex-grow-1 min-w-0">
 
-                    <p>Original lecture document</p>
+                <h3 class="mb-1">Lecture PDF</h3>
 
-                {% elif lecture.pdf_file %}
+                <p class="lm-meta mb-0">
 
-                    <p class="ld-unavailable">
+                    {% if pdf_available %}
+
+                        Original lecture document
+
+                    {% elif lecture.pdf_file %}
+
                         PDF file is unavailable.
-                    </p>
 
-                {% else %}
+                    {% else %}
 
-                    <p>No PDF uploaded.</p>
+                        No PDF uploaded.
 
-                {% endif %}
+                    {% endif %}
+
+                </p>
 
             </div>
 
@@ -341,9 +395,10 @@
                 <a href="{% url 'lectures:lecture_file' lecture.pk 'pdf' %}"
                    target="_blank"
                    rel="noopener noreferrer"
-                   class="ld-btn ld-btn-secondary">
+                   class="btn btn-outline-primary">
 
-                    View PDF &nearr;
+                    View PDF
+                    <i class="bi bi-box-arrow-up-right ms-1"></i>
 
                 </a>
 
@@ -351,32 +406,37 @@
 
         </div>
 
-
         <!-- Video File -->
 
-        <div class="ld-file-row">
+        <div class="d-flex flex-wrap align-items-center gap-3 pt-3">
 
-            <span class="ld-file-icon ld-file-video">&#9654;</span>
+            <span class="lm-icon">
 
-            <div class="ld-file-info">
+                <i class="bi bi-camera-video"></i>
 
-                <h3>Lecture Video</h3>
+            </span>
 
-                {% if video_available %}
+            <div class="flex-grow-1 min-w-0">
 
-                    <p>Original lecture recording</p>
+                <h3 class="mb-1">Lecture Video</h3>
 
-                {% elif lecture.video_file %}
+                <p class="lm-meta mb-0">
 
-                    <p class="ld-unavailable">
+                    {% if video_available %}
+
+                        Original lecture recording
+
+                    {% elif lecture.video_file %}
+
                         Video file is unavailable.
-                    </p>
 
-                {% else %}
+                    {% else %}
 
-                    <p>No video uploaded.</p>
+                        No video uploaded.
 
-                {% endif %}
+                    {% endif %}
+
+                </p>
 
             </div>
 
@@ -385,9 +445,10 @@
                 <a href="{% url 'lectures:lecture_file' lecture.pk 'video' %}"
                    target="_blank"
                    rel="noopener noreferrer"
-                   class="ld-btn ld-btn-secondary">
+                   class="btn btn-outline-primary">
 
-                    View Video &nearr;
+                    View Video
+                    <i class="bi bi-box-arrow-up-right ms-1"></i>
 
                 </a>
 
@@ -395,127 +456,136 @@
 
         </div>
 
-    </section>
+    </div>
 
+</section>
 
-    <!-- Teacher Review -->
+<!-- Teacher and Admin Review -->
 
-    {% if can_review %}
+{% if can_review %}
 
-        <section class="ld-card ld-review-card">
+    <section class="card mb-4">
 
-            <div class="ld-card-heading">
+        <div class="card-body p-4">
 
-                <span class="ld-section-icon">&#9745;</span>
+            <h2>Review Publication</h2>
 
-                <h2>Review Publication</h2>
-
-            </div>
-
-            <p class="ld-muted">
+            <p class="text-body-secondary">
 
                 Review the lecture files before approving publication.
 
             </p>
 
-            <div class="ld-review-grid">
+            <div class="row g-3">
 
-                <!-- Approve Form -->
+                <!-- Approve -->
 
-                <div class="ld-review-option">
+                <div class="col-md-6">
 
-                    <h3>Approve Publication</h3>
+                    <div class="border rounded-3 p-3 h-100">
 
-                    <p>
-                        Make this lecture available to all registered users.
-                    </p>
+                        <h3>Approve Publication</h3>
 
-                    <form method="POST"
-                          class="ld-form"
-                          action="{% url 'lectures:review_publication' lecture.pk %}">
+                        <p class="text-body-secondary">
 
-                        {% csrf_token %}
+                            Make this lecture available to registered users.
 
-                        <input type="hidden"
-                               name="action"
-                               value="approve">
+                        </p>
 
-                        <button type="submit" class="ld-btn ld-btn-success">
+                        <form method="POST"
+                              action="{% url 'lectures:review_publication' lecture.pk %}">
 
-                            &#10003; Approve Publication
+                            {% csrf_token %}
 
-                        </button>
+                            <input type="hidden"
+                                   name="action"
+                                   value="approve">
 
-                    </form>
+                            <button class="btn btn-success"
+                                    type="submit">
+
+                                <i class="bi bi-check-lg me-2"></i>
+
+                                Approve Publication
+
+                            </button>
+
+                        </form>
+
+                    </div>
 
                 </div>
 
+                <!-- Reject -->
 
-                <!-- Reject Form -->
+                <div class="col-md-6">
 
-                <div class="ld-review-option">
+                    <div class="border rounded-3 p-3 h-100">
 
-                    <h3>Reject Publication</h3>
+                        <h3>Reject Publication</h3>
 
-                    <form method="POST"
-                          class="ld-form ld-reject-form"
-                          action="{% url 'lectures:review_publication' lecture.pk %}">
+                        <form method="POST"
+                              action="{% url 'lectures:review_publication' lecture.pk %}">
 
-                        {% csrf_token %}
+                            {% csrf_token %}
 
-                        <input type="hidden"
-                               name="action"
-                               value="reject">
+                            <input type="hidden"
+                                   name="action"
+                                   value="reject">
 
-                        <label for="reason">
-                            Rejection Reason
-                        </label>
+                            <label for="reason"
+                                   class="form-label">
 
-                        <textarea id="reason"
-                                  name="reason"
-                                  maxlength="1000"
-                                  required
-                                  rows="4"
-                                  placeholder="Explain why the request was rejected..."></textarea>
+                                Rejection reason
 
-                        <button type="submit"
-                                class="ld-btn ld-btn-danger">
+                            </label>
 
-                            Reject Publication
+                            <textarea class="form-control mb-3"
+                                      id="reason"
+                                      name="reason"
+                                      maxlength="1000"
+                                      rows="3"
+                                      required></textarea>
 
-                        </button>
+                            <button class="btn btn-outline-danger"
+                                    type="submit">
 
-                    </form>
+                                Reject Publication
+
+                            </button>
+
+                        </form>
+
+                    </div>
 
                 </div>
 
             </div>
 
-        </section>
+        </div>
 
-    {% endif %}
+    </section>
 
+{% endif %}
 
-    <!-- Lecture Management -->
+<!-- Lecture Management -->
 
-    {% if can_manage %}
+{% if can_manage %}
 
-        <section class="ld-card ld-management">
+    <section class="card">
 
-            <div class="ld-card-heading">
+        <div class="card-body p-4">
 
-                <span class="ld-section-icon">&#9881;</span>
+            <h2 class="mb-3">Lecture Actions</h2>
 
-                <h2>Lecture Actions</h2>
-
-            </div>
-
-            <div class="ld-management-actions">
+            <div class="d-flex flex-wrap gap-2">
 
                 {% if lecture.publication_status == 'private' or lecture.publication_status == 'rejected' %}
 
-                    <a href="{% url 'lectures:edit_lecture' lecture.pk %}"
-                       class="ld-btn ld-btn-secondary">
+                    <a class="btn btn-outline-primary"
+                       href="{% url 'lectures:edit_lecture' lecture.pk %}">
+
+                        <i class="bi bi-pencil me-2"></i>
 
                         Edit Lecture
 
@@ -523,8 +593,10 @@
 
                 {% endif %}
 
-                <a href="{% url 'lectures:delete_lecture' lecture.pk %}"
-                   class="ld-btn ld-btn-danger">
+                <a class="btn btn-outline-danger"
+                   href="{% url 'lectures:delete_lecture' lecture.pk %}">
+
+                    <i class="bi bi-trash me-2"></i>
 
                     Delete Lecture
 
@@ -532,10 +604,10 @@
 
             </div>
 
-        </section>
+        </div>
 
-    {% endif %}
+    </section>
 
-</div>
+{% endif %}
 
 {% endblock %}
