@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'processing',
     'main',
     'quizzes',
+    'term_match',
 ]
 
 MIDDLEWARE = [

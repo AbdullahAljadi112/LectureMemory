@@ -12,6 +12,7 @@ urlpatterns = [
     path('subjects/', include('subjects.urls')),
     path('processing/', include('processing.urls')),
     path('quizzes/', include('quizzes.urls')),
+    path('term-match/', include('term_match.urls')),
 ]
 
 if settings.DEBUG:

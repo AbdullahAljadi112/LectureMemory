@@ -1,0 +1,214 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Term Match Result | LectureMemory{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid px-0">
+
+    <!-- Page Header -->
+
+    <div class="lm-page-head d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h2 fw-bold">Challenge Results</h1>
+
+            <p class="text-body-secondary mb-0" dir="auto">
+                {{ game.lecture.title }} · {{ game.lecture.subject.name }}
+            </p>
+        </div>
+
+        <a href="{% url 'term_match:term_match_list' %}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>
+            My Challenges
+        </a>
+    </div>
+
+
+    <!-- Result Summary -->
+
+    <div class="card shadow-sm text-center mb-4">
+
+        <div class="card-body p-5">
+
+            <i class="bi bi-trophy-fill display-2 text-warning"></i>
+
+            <h2 class="h3 fw-bold mt-4">
+                Challenge Completed!
+            </h2>
+
+            <p class="text-body-secondary">
+                You matched all {{ game.term_count }} terms.
+            </p>
+
+            <div class="display-1 fw-bold text-primary mt-3">
+                {{ attempt.accuracy }}%
+            </div>
+
+            <p class="text-body-secondary">
+                Answer Accuracy
+            </p>
+
+            {% if attempt.accuracy == 100 %}
+
+                <p class="fw-semibold text-success">
+                    Perfect Score! Excellent work.
+                </p>
+
+            {% elif attempt.accuracy >= 70 %}
+
+                <p class="fw-semibold text-success">
+                    Great Job! Keep practicing.
+                </p>
+
+            {% else %}
+
+                <p class="fw-semibold text-body-secondary">
+                    Review the terms and try again.
+                </p>
+
+            {% endif %}
+
+            <!-- Result Actions -->
+
+            <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+
+                <form method="post"
+                      action="{% url 'term_match:term_match_replay' game.pk %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="btn btn-primary px-4 py-2">
+                        <i class="bi bi-arrow-repeat me-2"></i>
+                        Play Again
+                    </button>
+
+                </form>
+
+                <a href="{% url 'term_match:term_match_create' %}"
+                   class="btn btn-outline-secondary px-4 py-2">
+                    <i class="bi bi-plus-lg me-2"></i>
+                    New Challenge
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Statistics -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg-3">
+            <div class="card h-100">
+                <div class="card-body text-center p-4">
+
+                    <i class="bi bi-puzzle fs-3 text-primary"></i>
+
+                    <h3 class="h2 fw-bold mt-2">
+                        {{ game.term_count }}
+                    </h3>
+
+                    <span class="text-body-secondary">Total Terms</span>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="card h-100">
+                <div class="card-body text-center p-4">
+
+                    <i class="bi bi-arrow-repeat fs-3 text-primary"></i>
+
+                    <h3 class="h2 fw-bold mt-2">
+                        {{ attempt.total_moves }}
+                    </h3>
+
+                    <span class="text-body-secondary">Attempts</span>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="card h-100">
+                <div class="card-body text-center p-4">
+
+                    <i class="bi bi-check-circle fs-3 text-success"></i>
+
+                    <h3 class="h2 fw-bold text-success mt-2">
+                        {{ attempt.correct_matches }}
+                    </h3>
+
+                    <span class="text-body-secondary">Correct</span>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="card h-100">
+                <div class="card-body text-center p-4">
+
+                    <i class="bi bi-x-circle fs-3 text-danger"></i>
+
+                    <h3 class="h2 fw-bold text-danger mt-2">
+                        {{ attempt.incorrect_matches }}
+                    </h3>
+
+                    <span class="text-body-secondary">Incorrect</span>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Review Terms -->
+
+    <div class="card shadow-sm">
+
+        <div class="card-body p-4">
+
+            <h2 class="h5 fw-bold mb-4">
+                <i class="bi bi-journal-check text-primary me-2"></i>
+                Review Terms
+            </h2>
+
+            <div class="d-grid gap-3">
+
+                {% for pair in game.pairs %}
+
+                    <div class="bg-body-tertiary border rounded-3 p-3">
+
+                        <h3 class="h6 fw-bold text-success mb-2"
+                            dir="auto">
+
+                            <i class="bi bi-check-circle me-2"></i>
+                            {{ pair.term }}
+
+                        </h3>
+
+                        <p class="mb-0" dir="auto">
+                            {{ pair.definition }}
+                        </p>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

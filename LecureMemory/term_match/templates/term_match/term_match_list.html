@@ -1,0 +1,198 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Term Match | LectureMemory{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid px-0">
+
+    <!-- Page Header -->
+
+    <div class="lm-page-head d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+
+        <div>
+            <h1 class="h2 fw-bold">
+                <i class="bi bi-puzzle me-2 text-primary"></i>
+                Term Match
+            </h1>
+
+            <p class="text-body-secondary mb-0">
+                Match lecture terms with their correct definitions.
+            </p>
+        </div>
+
+        <a href="{% url 'term_match:term_match_create' %}"
+           class="btn btn-primary">
+            <i class="bi bi-plus-lg me-2"></i>
+            New Challenge
+        </a>
+
+    </div>
+
+
+    <!-- Challenge History -->
+
+    <h2 class="h5 mb-3">My Challenges</h2>
+
+    {% if games %}
+
+        <div class="row g-4">
+
+            {% for game in games %}
+
+                <div class="col-12 col-lg-6 col-xl-4">
+
+                    <div class="card h-100 shadow-sm">
+
+                        <div class="card-body d-flex flex-column p-4">
+
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+
+                                <div class="lm-icon text-primary">
+                                    <i class="bi bi-puzzle fs-3"></i>
+                                </div>
+
+                                {% if game.latest_attempt.is_completed %}
+                                    <span class="badge text-bg-success">
+                                        Completed
+                                    </span>
+                                {% else %}
+                                    <span class="badge text-bg-warning">
+                                        In Progress
+                                    </span>
+                                {% endif %}
+
+                            </div>
+
+                            <h3 class="h5 fw-bold" dir="auto">
+                                {{ game.lecture.title }}
+                            </h3>
+
+                            <p class="text-body-secondary">
+                                {{ game.lecture.subject.name }}
+                            </p>
+
+                            <div class="row g-2 text-center mb-3">
+
+                                <div class="col-6">
+                                    <div class="bg-body-tertiary rounded-3 p-3">
+                                        <strong class="fs-4 text-primary">
+                                            {{ game.term_count }}
+                                        </strong>
+                                        <div class="small text-body-secondary">
+                                            Terms
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-6">
+                                    <div class="bg-body-tertiary rounded-3 p-3">
+                                        <strong class="fs-4 text-success">
+                                            {{ game.latest_attempt.accuracy|default:0 }}%
+                                        </strong>
+                                        <div class="small text-body-secondary">
+                                            Accuracy
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <p class="small text-body-secondary">
+                                <i class="bi bi-calendar3 me-1"></i>
+                                {{ game.created_at|date:"d M Y" }}
+                            </p>
+
+                            <!-- Challenge Actions -->
+
+                            <div class="d-flex flex-wrap gap-2 mt-auto">
+
+                                {% if game.latest_attempt.is_completed %}
+
+                                    <a href="{% url 'term_match:term_match_result' game.latest_attempt.pk %}"
+                                       class="btn btn-outline-secondary flex-grow-1">
+                                        View Result
+                                    </a>
+
+                                    <form method="post"
+                                          action="{% url 'term_match:term_match_replay' game.pk %}"
+                                          class="flex-grow-1">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit"
+                                                class="btn btn-primary w-100">
+                                            <i class="bi bi-arrow-repeat me-1"></i>
+                                            Play Again
+                                        </button>
+
+                                    </form>
+
+                                {% elif game.latest_attempt %}
+
+                                    <a href="{% url 'term_match:term_match_game' game.latest_attempt.pk %}"
+                                       class="btn btn-primary w-100">
+                                        Continue Challenge
+                                    </a>
+
+                                {% else %}
+
+                                    <form method="post"
+                                          action="{% url 'term_match:term_match_replay' game.pk %}"
+                                          class="w-100">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit"
+                                                class="btn btn-primary w-100">
+                                            Start Challenge
+                                        </button>
+
+                                    </form>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <!-- Empty State -->
+
+        <div class="card text-center shadow-sm">
+
+            <div class="card-body py-5">
+
+                <i class="bi bi-puzzle display-3 text-primary"></i>
+
+                <h2 class="h4 fw-bold mt-4">
+                    No Challenges Yet
+                </h2>
+
+                <p class="text-body-secondary">
+                    Create your first challenge from a lecture PDF.
+                </p>
+
+                <a href="{% url 'term_match:term_match_create' %}"
+                   class="btn btn-primary mt-3">
+                    Create Your First Challenge
+                </a>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

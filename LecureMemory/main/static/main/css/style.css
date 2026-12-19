@@ -940,16 +940,60 @@ p {
 
 .lm-hero-panel {
 
-    background: #27358a;
-    color: white;
+    --hero-title: #252038;
+    --hero-text: #65627b;
+    --hero-accent: #7655de;
+    --hero-border: #ddd4f5;
+    --hero-ring: rgba(118, 85, 222, 0.06);
+    --hero-button-bg: rgba(255, 255, 255, 0.8);
+    --hero-button-hover: #e9e1ff;
 
-    border: 0;
+    background: linear-gradient(
+        115deg,
+        #ffffff 0%,
+        #f7f4ff 45%,
+        #ebe4ff 100%
+    );
+
+    color: var(--hero-title);
+
+    border: 1px solid var(--hero-border);
+
+    box-shadow: 0 8px 32px rgba(88, 65, 170, 0.07);
 
     position: relative;
-
     overflow: hidden;
-
 }
+/* Dark Mode Hero */
+[data-bs-theme="dark"] .lm-hero-panel {
+
+    --hero-title: #f1f5f9;
+    --hero-text: #b5c2d6;
+    --hero-accent: #a5b4fc;
+    --hero-border: #3b4b68;
+    --hero-ring: transparent;
+
+    --hero-button-bg: rgba(165, 180, 252, 0.07);
+    --hero-button-hover: #344263;
+
+    background:
+
+        radial-gradient(
+            ellipse at 82% 40%,
+            rgba(129, 140, 248, 0.22),
+            transparent 48%
+        ),
+
+        linear-gradient(
+            120deg,
+            #233149 0%,
+            #18243a 55%,
+            #111827 100%
+        );
+
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+/* Decorative Shape */
 
 .lm-hero-panel::after {
 
@@ -963,30 +1007,74 @@ p {
     right: -70px;
     top: -105px;
 
-    border: 36px solid rgba(255, 255, 255, 0.07);
+    border: 36px solid var(--hero-ring);
     border-radius: 50%;
 
     pointer-events: none;
-
 }
+
+
+/* Hero Content */
 
 .lm-hero-panel .card-body {
 
     position: relative;
     z-index: 1;
+}
 
+.lm-hero-panel h1 {
+
+    color: var(--hero-title);
 }
 
 .lm-hero-panel p {
 
-    color: #dce4ff;
-
+    color: var(--hero-text);
 }
+
+.lm-hero-panel span.fw-semibold {
+
+    color: var(--hero-accent);
+}
+
+
+/* Primary Button */
 
 .lm-hero-panel .btn-light {
 
-    color: #303b91;
+    background-color: #7655de;
+    border-color: #7655de;
+    color: #ffffff;
+}
 
+.lm-hero-panel .btn-light:hover,
+.lm-hero-panel .btn-light:active,
+.lm-hero-panel .btn-light:focus-visible {
+
+    background-color: #6341c8;
+    border-color: #6341c8;
+    color: #ffffff;
+}
+
+
+/* Secondary Button */
+
+.lm-hero-panel .btn-outline-light {
+
+    background-color: var(--hero-button-bg);
+
+    border-color: var(--hero-accent);
+
+    color: var(--hero-accent);
+}
+
+.lm-hero-panel .btn-outline-light:hover,
+.lm-hero-panel .btn-outline-light:active,
+.lm-hero-panel .btn-outline-light:focus-visible {
+
+    background-color: var(--hero-button-hover);
+    border-color: var(--hero-accent);
+    color: var(--hero-accent);
 }
 
 .lm-hero-art {
