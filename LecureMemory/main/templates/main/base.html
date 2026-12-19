@@ -193,7 +193,7 @@
                     <!-- AI Menu -->
 
                     <details class="lm-nav-group"
-                             {% if app == 'processing' or app == 'quizzes' %}open{% endif %}>
+                    {% if app == 'processing' or app == 'quizzes' or app == 'term_match' %}open{% endif %}>
 
                         <summary class="nav-link">
 
@@ -224,6 +224,12 @@
                                 AI Quizzes
 
                             </a>
+                            <a class="nav-link{% if app == 'term_match' %} active{% endif %}"
+                            href="{% url 'term_match:term_match_list' %}">
+
+                            <i class="bi bi-puzzle"></i>
+                            <span>Term Match</span>
+                        </a>
 
                         </div>
 
