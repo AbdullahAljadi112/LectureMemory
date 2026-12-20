@@ -1,0 +1,132 @@
+classDiagram
+direction LR
+class Profile {
+  +BigAutoField id
+  +OneToOne user
+  +ImageField avatar
+}
+class Subject {
+  +BigAutoField id
+  +FK user
+  +CharField(150) name
+  +TextField description
+  +DateTimeField created_at
+  +DateTimeField updated_at
+}
+class Lecture {
+  +BigAutoField id
+  +FK user
+  +FK subject
+  +CharField(200) title
+  +TextField description
+  +FileField pdf_file
+  +FileField video_file
+  +CharField(20) status
+  +CharField(20) publication_status
+  +DateTimeField publication_requested_at
+  +DateTimeField publication_reviewed_at
+  +FK publication_reviewed_by
+  +TextField publication_rejection_reason
+  +DateTimeField published_at
+  +DateTimeField created_at
+  +DateTimeField updated_at
+}
+class ProcessingJob {
+  +BigAutoField id
+  +OneToOne lecture
+  +CharField(20) status
+  +PositiveSmallIntegerField progress
+  +TextField extracted_text
+  +TextField transcript
+  +JSONField analysis_result
+  +FileField enhanced_pdf
+  +TextField error_message
+  +DateTimeField started_at
+  +DateTimeField completed_at
+  +DateTimeField created_at
+  +DateTimeField updated_at
+}
+class Quiz {
+  +BigAutoField id
+  +FK user
+  +FK lecture
+  +CharField(255) title
+  +PositiveSmallIntegerField question_count
+  +CharField(20) status
+  +PositiveSmallIntegerField score
+  +JSONField answers
+  +TextField error_message
+  +DateTimeField created_at
+  +DateTimeField completed_at
+}
+class QuizQuestion {
+  +BigAutoField id
+  +FK quiz
+  +PositiveSmallIntegerField order
+  +TextField question
+  +JSONField options
+  +CharField(1) correct_answer
+  +TextField explanation
+}
+class User {
+  +AutoField id
+  +CharField(150),_unique username
+  +CharField(128),_hashed password
+  +CharField(150),_blank first_name
+  +CharField(150),_blank last_name
+  +EmailField(254),_blank email
+  +BooleanField is_staff
+  +BooleanField is_active
+  +BooleanField is_superuser
+  +DateTimeField,_nullable last_login
+  +DateTimeField date_joined
+  +ManyToMany groups
+  +ManyToMany user_permissions
+}
+class Group {
+  +AutoField id
+  +CharField(150),_unique name
+  +ManyToMany permissions
+}
+class Permission {
+  +AutoField id
+  +CharField(255) name
+  +FK content_type
+  +CharField(100) codename
+}
+class ContentType {
+  +AutoField id
+  +CharField(100) app_label
+  +CharField(100) model
+}
+class TermMatchGame {
+  +BigAutoField id
+  +FK user
+  +FK lecture
+  +JSONField pairs
+  +DateTimeField created_at
+}
+class TermMatchAttempt {
+  +BigAutoField id
+  +FK game
+  +JSONField matched_pair_ids
+  +PositiveIntegerField total_moves
+  +DateTimeField started_at
+  +DateTimeField completed_at
+}
+User "1" -- "0..1" Profile : profile (CASCADE)
+User "1" -- "0..*" Subject : owner (CASCADE)
+User "1" -- "0..*" Lecture : uploader (CASCADE)
+User "0..1" -- "0..*" Lecture : reviewer (SET_NULL)
+Subject "1" -- "0..*" Lecture : contains (CASCADE)
+Lecture "1" -- "0..1" ProcessingJob : processing (CASCADE)
+User "1" -- "0..*" Quiz : owner (CASCADE)
+Lecture "1" -- "0..*" Quiz : source (CASCADE)
+Quiz "1" -- "0..*" QuizQuestion : questions (CASCADE)
+User "1" -- "0..*" TermMatchGame : owner (CASCADE)
+Lecture "1" -- "0..*" TermMatchGame : source (CASCADE)
+TermMatchGame "1" -- "0..*" TermMatchAttempt : attempts (CASCADE)
+User "0..*" -- "0..*" Group : membership (M2M)
+User "0..*" -- "0..*" Permission : direct grants (M2M)
+Group "0..*" -- "0..*" Permission : grants (M2M)
+ContentType "1" -- "0..*" Permission : type (CASCADE)
