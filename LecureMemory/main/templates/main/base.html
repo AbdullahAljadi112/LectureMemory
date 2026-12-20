@@ -1,4 +1,5 @@
 {% load static %}
+
 <!doctype html>
 <html lang="en"
       data-theme="{% if request.COOKIES.lecturememory_theme == 'light' %}light{% else %}dark{% endif %}"
@@ -16,11 +17,17 @@
 
     <title>{% block title %}LectureMemory{% endblock %}</title>
 
+    <!-- Bootstrap CSS -->
+
     <link rel="stylesheet"
           href="{% static 'main/vendor/bootstrap/bootstrap.min.css' %}">
 
+    <!-- Bootstrap Icons -->
+
     <link rel="stylesheet"
           href="{% static 'main/vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+
+    <!-- Main CSS -->
 
     <link rel="stylesheet"
           href="{% static 'main/css/style.css' %}">
@@ -33,9 +40,7 @@
 
 <a class="visually-hidden-focusable position-absolute top-0 start-0 p-3 bg-body"
    href="#main-content">
-
     Skip to content
-
 </a>
 
 <div class="lm-layout">
@@ -96,22 +101,24 @@
             <nav class="nav nav-pills flex-column gap-1"
                  aria-label="Workspace">
 
+                <!-- Overview -->
+
                 <a class="nav-link{% if page == 'home' %} active{% endif %}"
                    href="{% url 'main:home' %}">
 
                     <i class="bi bi-grid-1x2"></i>
-
                     Overview
 
                 </a>
 
                 {% if user.is_authenticated %}
 
+                    <!-- My Subjects -->
+
                     <a class="nav-link{% if app == 'subjects' %} active{% endif %}"
                        href="{% url 'subjects:subject_list' %}">
 
                         <i class="bi bi-journal-bookmark"></i>
-
                         My Subjects
 
                     </a>
@@ -124,7 +131,6 @@
                         <summary class="nav-link">
 
                             <i class="bi bi-collection-play"></i>
-
                             Lectures
 
                             <i class="bi bi-chevron-down lm-chevron ms-auto"></i>
@@ -133,32 +139,37 @@
 
                         <div class="lm-subnav">
 
+                            <!-- My Lectures -->
+
                             <a class="nav-link{% if page == 'lecture_list' or page == 'edit_lecture' or page == 'delete_lecture' or page == 'lecture_detail' and can_manage %} active{% endif %}"
                                href="{% url 'lectures:lecture_list' %}">
 
                                 <i class="bi bi-play-circle"></i>
-
                                 My Lectures
 
                             </a>
+
+                            <!-- Upload Lecture -->
 
                             <a class="nav-link{% if page == 'create_lecture' %} active{% endif %}"
                                href="{% url 'lectures:create_lecture' %}">
 
                                 <i class="bi bi-cloud-upload"></i>
-
                                 Upload Lecture
 
                             </a>
+
+                            <!-- Public Lectures -->
 
                             <a class="nav-link{% if page == 'public_lectures' or page == 'lecture_detail' and not can_manage and lecture.publication_status == 'published' %} active{% endif %}"
                                href="{% url 'lectures:public_lectures' %}">
 
                                 <i class="bi bi-globe2"></i>
-
                                 Public Lectures
 
                             </a>
+
+                            <!-- Student Requests -->
 
                             {% if current_user_role == 'Student' %}
 
@@ -166,12 +177,13 @@
                                    href="{% url 'lectures:my_requests' %}">
 
                                     <i class="bi bi-send"></i>
-
                                     My Requests
 
                                 </a>
 
                             {% endif %}
+
+                            <!-- Publication Reviews -->
 
                             {% if can_review_publications %}
 
@@ -179,7 +191,6 @@
                                    href="{% url 'lectures:publication_requests' %}">
 
                                     <i class="bi bi-clipboard-check"></i>
-
                                     Publication Requests
 
                                 </a>
@@ -193,12 +204,11 @@
                     <!-- AI Menu -->
 
                     <details class="lm-nav-group"
-                    {% if app == 'processing' or app == 'quizzes' or app == 'term_match' %}open{% endif %}>
+                             {% if app == 'processing' or app == 'quizzes' or app == 'term_match' %}open{% endif %}>
 
                         <summary class="nav-link">
 
                             <i class="bi bi-stars"></i>
-
                             AI Tools
 
                             <i class="bi bi-chevron-down lm-chevron ms-auto"></i>
@@ -207,29 +217,36 @@
 
                         <div class="lm-subnav">
 
+                            <!-- AI Processing -->
+
                             <a class="nav-link{% if app == 'processing' %} active{% endif %}"
                                href="{% url 'processing:processing_list' %}">
 
                                 <i class="bi bi-cpu"></i>
-
                                 AI Processing
 
                             </a>
+
+                            <!-- AI Quizzes -->
 
                             <a class="nav-link{% if app == 'quizzes' %} active{% endif %}"
                                href="{% url 'quizzes:quiz_list' %}">
 
                                 <i class="bi bi-patch-question"></i>
-
                                 AI Quizzes
 
                             </a>
-                            <a class="nav-link{% if app == 'term_match' %} active{% endif %}"
-                            href="{% url 'term_match:term_match_list' %}">
 
-                            <i class="bi bi-puzzle"></i>
-                            <span>Term Match</span>
-                        </a>
+                            <!-- Term Match -->
+
+                            <a class="nav-link{% if app == 'term_match' %} active{% endif %}"
+                               href="{% url 'term_match:term_match_list' %}">
+
+                                <i class="bi bi-puzzle"></i>
+
+                                <span>Term Match</span>
+
+                            </a>
 
                         </div>
 
@@ -250,14 +267,17 @@
 
                 {% if user.is_authenticated %}
 
+                    <!-- My Profile -->
+
                     <a class="nav-link{% if page == 'profile' or page == 'edit_profile' or page == 'change_password' %} active{% endif %}"
                        href="{% url 'accounts:profile' %}">
 
                         <i class="bi bi-person-circle"></i>
-
                         My Profile
 
                     </a>
+
+                    <!-- User Management -->
 
                     {% if user.is_superuser and user.is_active %}
 
@@ -265,12 +285,13 @@
                            href="{% url 'accounts:user_management' %}">
 
                             <i class="bi bi-people"></i>
-
                             User Management
 
                         </a>
 
                     {% endif %}
+
+                    <!-- Django Administration -->
 
                     {% if user.is_staff %}
 
@@ -278,12 +299,13 @@
                            href="{% url 'admin:index' %}">
 
                             <i class="bi bi-gear"></i>
-
                             Administration
 
                         </a>
 
                     {% endif %}
+
+                    <!-- Logout -->
 
                     <form method="POST"
                           action="{% url 'accounts:logout' %}">
@@ -294,7 +316,6 @@
                                 class="nav-link lm-logout w-100">
 
                             <i class="bi bi-box-arrow-right"></i>
-
                             Log out
 
                         </button>
@@ -303,20 +324,22 @@
 
                 {% else %}
 
+                    <!-- Login -->
+
                     <a class="nav-link{% if page == 'login' %} active{% endif %}"
                        href="{% url 'accounts:login' %}">
 
                         <i class="bi bi-box-arrow-in-right"></i>
-
                         Login
 
                     </a>
+
+                    <!-- Register -->
 
                     <a class="nav-link{% if page == 'register' %} active{% endif %}"
                        href="{% url 'accounts:register' %}">
 
                         <i class="bi bi-person-plus"></i>
-
                         Register
 
                     </a>
@@ -352,15 +375,11 @@
                     <span class="overflow-hidden">
 
                         <strong class="d-block text-truncate">
-
                             {{ user.first_name|default:user.username }}
-
                         </strong>
 
                         <small class="text-body-secondary">
-
                             {{ current_user_role }}
-
                         </small>
 
                     </span>
@@ -377,9 +396,13 @@
 
     <div class="lm-main d-flex flex-column">
 
+        <!-- Topbar -->
+
         <header class="lm-topbar">
 
             <div class="d-flex align-items-center gap-3 min-w-0">
+
+                <!-- Mobile Menu -->
 
                 <button type="button"
                         class="btn lm-icon-btn d-lg-none"
@@ -391,6 +414,8 @@
                     <i class="bi bi-list fs-4"></i>
 
                 </button>
+
+                <!-- Welcome Message -->
 
                 <div class="lm-greeting min-w-0">
 
@@ -588,9 +613,13 @@
 
         <footer class="lm-footer d-flex justify-content-between flex-wrap gap-2">
 
-            <span>&copy; {% now "Y" %} LectureMemory</span>
+            <span>
+                &copy; {% now "Y" %} LectureMemory
+            </span>
 
-            <span>Learn smarter. Remember more.</span>
+            <span>
+                Learn smarter. Remember more.
+            </span>
 
         </footer>
 
@@ -598,8 +627,16 @@
 
 </div>
 
+<!-- Bootstrap JavaScript -->
+
 <script src="{% static 'main/vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
 
+<!-- LectureMemory JavaScript -->
+
+<script src="{% static 'main/js/script.js' %}" defer></script>
+
 {% block extra_js %}{% endblock %}
+
 </body>
+
 </html>

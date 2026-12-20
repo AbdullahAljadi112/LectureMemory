@@ -11,28 +11,19 @@
     <div class="lm-page-head">
 
         <div>
-
-            <h1 dir="auto">
-
-                {{ quiz.title }}
-
-            </h1>
+            <h1 dir="auto">{{ quiz.title }}</h1>
 
             <p>
-
                 {{ quiz.lecture.title }}
                 ·
                 {{ total_questions }} Questions
-
             </p>
-
         </div>
 
         <a href="{% url 'quizzes:quiz_list' %}"
            class="btn btn-outline-secondary">
 
             <i class="bi bi-arrow-left me-2"></i>
-
             My Quizzes
 
         </a>
@@ -56,13 +47,9 @@
                     <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
 
                         <strong>
-
                             Question
-
                             <span id="current-number">1</span>
-
                             of {{ total_questions }}
-
                         </strong>
 
                         <span class="lm-meta"
@@ -74,12 +61,12 @@
 
                     </div>
 
-                    <div class="progress"
-                         style="height: 8px;">
+                    <div class="progress" style="height: 8px;">
 
                         <div class="progress-bar quiz-progress-fill"
                              id="quiz-progress-fill"
                              style="width: 0%;">
+
                         </div>
 
                     </div>
@@ -102,7 +89,6 @@
                             <h2 dir="auto" class="mb-4">
 
                                 {{ forloop.counter }}.
-
                                 {{ question.question }}
 
                             </h2>
@@ -111,8 +97,7 @@
 
                                 {% for option in question.options %}
 
-                                    <label class="quiz-option"
-                                           dir="auto">
+                                    <label class="quiz-option" dir="auto">
 
                                         <input class="form-check-input"
                                                type="radio"
@@ -157,7 +142,6 @@
                         disabled>
 
                     <i class="bi bi-arrow-left me-2"></i>
-
                     Previous
 
                 </button>
@@ -167,7 +151,6 @@
                         id="next-btn">
 
                     Next
-
                     <i class="bi bi-arrow-right ms-2"></i>
 
                 </button>
@@ -178,7 +161,6 @@
                         hidden>
 
                     <i class="bi bi-check-lg me-2"></i>
-
                     Submit Quiz
 
                 </button>
@@ -251,11 +233,7 @@
 
                             </strong>
 
-                            <div class="lm-meta">
-
-                                Correct
-
-                            </div>
+                            <div class="lm-meta">Correct</div>
 
                         </div>
 
@@ -271,11 +249,7 @@
 
                             </strong>
 
-                            <div class="lm-meta">
-
-                                Incorrect
-
-                            </div>
+                            <div class="lm-meta">Incorrect</div>
 
                         </div>
 
@@ -291,11 +265,7 @@
 
                             </strong>
 
-                            <div class="lm-meta">
-
-                                Total
-
-                            </div>
+                            <div class="lm-meta">Total</div>
 
                         </div>
 
@@ -322,7 +292,6 @@
                         <h3 dir="auto">
 
                             {{ forloop.counter }}.
-
                             {{ question.question }}
 
                         </h3>
@@ -332,7 +301,6 @@
                             <span class="lm-status lm-status--completed">
 
                                 <i class="bi bi-check-circle"></i>
-
                                 Correct
 
                             </span>
@@ -342,7 +310,6 @@
                             <span class="lm-status lm-status--failed">
 
                                 <i class="bi bi-x-circle"></i>
-
                                 Incorrect
 
                             </span>
@@ -360,11 +327,7 @@
                             <div class="quiz-review-option {% if option.key == question.correct_answer %}correct-choice{% elif option.key == question.selected_answer %}wrong-choice{% endif %}"
                                  dir="auto">
 
-                                <strong>
-
-                                    {{ option.key }}.
-
-                                </strong>
+                                <strong>{{ option.key }}.</strong>
 
                                 {{ option.text }}
 
@@ -397,7 +360,6 @@
                         <strong>Your answer:</strong>
 
                         {{ question.selected_answer }}.
-
                         {{ question.selected_option_text }}
 
                     </p>
@@ -407,7 +369,6 @@
                         <strong>Correct answer:</strong>
 
                         {{ question.correct_answer }}.
-
                         {{ question.correct_option_text }}
 
                     </p>
@@ -421,7 +382,6 @@
                             <strong>
 
                                 <i class="bi bi-lightbulb me-1"></i>
-
                                 Explanation
 
                             </strong>
@@ -465,7 +425,6 @@
         <div class="alert alert-info">
 
             <i class="bi bi-hourglass-split me-2"></i>
-
             Quiz is not ready yet.
 
         </div>
@@ -473,177 +432,5 @@
     {% endif %}
 
 </div>
-
-{% endblock %}
-
-
-{% block extra_js %}
-
-{% if quiz.status == 'ready' %}
-
-<script>
-
-document.addEventListener('DOMContentLoaded', function () {
-
-    const slides = Array.from(
-        document.querySelectorAll('.quiz-question-slide')
-    );
-
-    if (!slides.length) return;
-
-    let currentIndex = 0;
-
-    const previousBtn =
-        document.getElementById('previous-btn');
-
-    const nextBtn =
-        document.getElementById('next-btn');
-
-    const submitBtn =
-        document.getElementById('submit-btn');
-
-    const currentNumber =
-        document.getElementById('current-number');
-
-    const progressFill =
-        document.getElementById('quiz-progress-fill');
-
-    const answerCounter =
-        document.getElementById('answer-counter');
-
-
-    function updateQuiz() {
-
-        slides.forEach((slide, index) => {
-
-            slide.classList.toggle(
-                'active',
-                index === currentIndex
-            );
-
-        });
-
-        const current = currentIndex + 1;
-
-        currentNumber.textContent = current;
-
-        progressFill.style.width =
-            (current / slides.length * 100) + '%';
-
-        previousBtn.disabled = currentIndex === 0;
-
-        nextBtn.hidden =
-            currentIndex === slides.length - 1;
-
-        submitBtn.hidden =
-            currentIndex !== slides.length - 1;
-
-        const answered = document.querySelectorAll(
-            '#quiz-form input[type="radio"]:checked'
-        ).length;
-
-        answerCounter.textContent =
-            answered + ' of ' + slides.length + ' answered';
-
-    }
-
-
-    // Previous Question
-
-    previousBtn.addEventListener('click', function () {
-
-        if (currentIndex > 0) {
-
-            currentIndex--;
-
-            updateQuiz();
-
-        }
-
-    });
-
-
-    // Next Question
-
-    nextBtn.addEventListener('click', function () {
-
-        const currentSlide = slides[currentIndex];
-
-        const selected = currentSlide.querySelector(
-            'input[type="radio"]:checked'
-        );
-
-        if (!selected) {
-
-            alert('Please select an answer before continuing.');
-
-            return;
-
-        }
-
-        if (currentIndex < slides.length - 1) {
-
-            currentIndex++;
-
-            updateQuiz();
-
-        }
-
-    });
-
-
-    // Update answered questions
-
-    document.querySelectorAll(
-        '#quiz-form input[type="radio"]'
-    ).forEach(input => {
-
-        input.addEventListener('change', updateQuiz);
-
-    });
-
-
-    // Submit Quiz
-
-    document.getElementById('quiz-form').addEventListener(
-        'submit',
-        function (event) {
-
-            const answered = document.querySelectorAll(
-                '#quiz-form input[type="radio"]:checked'
-            ).length;
-
-            if (answered !== slides.length) {
-
-                event.preventDefault();
-
-                alert('Please answer all questions before submitting.');
-
-                return;
-
-            }
-
-            if (!confirm('Are you sure you want to submit your quiz?')) {
-
-                event.preventDefault();
-
-                return;
-
-            }
-
-            submitBtn.disabled = true;
-
-            submitBtn.textContent = 'Submitting...';
-
-        }
-    );
-
-    updateQuiz();
-
-});
-
-</script>
-
-{% endif %}
 
 {% endblock %}

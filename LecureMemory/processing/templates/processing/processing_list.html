@@ -7,8 +7,11 @@
 <div class="lm-page-head">
 
     <div>
+
         <h1>AI Processing</h1>
+
         <p>Monitor your lecture enhancement jobs.</p>
+
     </div>
 
     <a class="btn btn-outline-secondary"
@@ -35,7 +38,9 @@
                     <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
 
                         <span class="lm-icon">
+
                             <i class="bi bi-cpu"></i>
+
                         </span>
 
                         {% include 'main/components/status.html' with state=job.status label=job.get_status_display only %}
@@ -59,7 +64,9 @@
                     <div class="d-flex align-items-center justify-content-between mt-auto mb-2">
 
                         <span class="lm-meta">
+
                             Processing Progress
+
                         </span>
 
                         <strong>{{ job.progress }}%</strong>
@@ -116,9 +123,13 @@
                                 <i class="bi bi-arrow-clockwise me-1"></i>
 
                                 {% if job.status == 'failed' %}
+
                                     Retry Processing
+
                                 {% else %}
+
                                     Start Processing
+
                                 {% endif %}
 
                             </button>
@@ -131,7 +142,7 @@
 
                         <form method="POST"
                               action="{% url 'processing:processing_delete' job.pk %}"
-                              onsubmit="return confirm('Delete this processing job? Your original lecture files will be kept.');">
+                              data-confirm="Delete this processing job? Your original lecture files will be kept.">
 
                             {% csrf_token %}
 
