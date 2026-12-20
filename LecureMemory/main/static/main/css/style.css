@@ -1539,3 +1539,290 @@ progress::-moz-progress-bar {
     }
 
 }
+/* ==================================================
+   26. LIGHT MODE LOGO IMPROVEMENTS
+================================================== */
+
+[data-bs-theme="light"] .lm-logo video,
+[data-bs-theme="light"] .lm-hero-panel video {
+    filter: invert(1) hue-rotate(180deg);
+}
+
+/* Sidebar Logo */
+
+[data-bs-theme="light"] .lm-logo {
+    background: #ffffff;
+}
+
+/* Homepage Logo */
+
+[data-bs-theme="light"] .lm-hero-panel .ratio {
+    background: #f7f4ff;
+    border: 1px solid #ddd4f5;
+    box-shadow: 0 8px 25px rgba(118, 85, 222, 0.12) !important;
+}
+
+/* ==================================================
+   27. PROCESSING DETAILS REDESIGN
+================================================== */
+
+.processing-detail-page {
+    max-width: 1400px;
+    margin-inline: auto;
+}
+
+
+/* Lecture Overview */
+
+.processing-detail-page .lm-processing-overview {
+    border-top: 3px solid var(--lm-primary);
+}
+
+.processing-detail-page .lm-processing-progress {
+    background: var(--lm-bg);
+    border: 1px solid var(--lm-border);
+    border-radius: 0.85rem;
+    padding: 1.25rem;
+}
+
+.processing-detail-page .lm-progress-number {
+    color: var(--lm-accent);
+    font-size: 1.4rem;
+    font-weight: 750;
+}
+
+.processing-detail-page .detail-progress-bar {
+    height: 12px;
+    display: block;
+}
+
+
+/* Processing Stage Cards */
+
+.processing-detail-page .detail-stage-card {
+    position: relative;
+    padding: 1.4rem;
+    border-radius: 0.9rem;
+    box-shadow: var(--lm-shadow);
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.processing-detail-page .detail-stage-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(79, 70, 229, 0.08);
+}
+
+.processing-detail-page .detail-stage-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 1.35rem;
+}
+
+.processing-detail-page .lm-stage-number {
+    font-size: 1.15rem;
+    font-weight: 750;
+    color: var(--lm-muted);
+    opacity: 0.5;
+}
+
+.processing-detail-page .stage-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: 50rem;
+    background: var(--lm-soft);
+    color: var(--lm-muted);
+    font-size: 0.72rem;
+    font-weight: 650;
+}
+
+.processing-detail-page .stage-state::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+}
+
+
+/* Completed Stage */
+
+.processing-detail-page .detail-stage-card.completed {
+    border-color: var(--bs-success-border-subtle);
+}
+
+.processing-detail-page .detail-stage-card.completed .detail-stage-icon,
+.processing-detail-page .detail-stage-card.completed .stage-state {
+    background: var(--bs-success-bg-subtle);
+    color: var(--bs-success-text-emphasis);
+}
+
+
+/* Active Stage */
+
+.processing-detail-page .detail-stage-card.active {
+    border-color: var(--lm-primary);
+    background: var(--lm-tint);
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.08);
+}
+
+.processing-detail-page .detail-stage-card.active .stage-state {
+    background: var(--lm-surface);
+    color: var(--lm-accent);
+}
+
+.processing-detail-page .detail-stage-card.active .stage-state::before {
+    animation: lm-processing-pulse 1.5s infinite;
+}
+
+@keyframes lm-processing-pulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.4;
+        transform: scale(1.5);
+    }
+}
+
+
+/* Failed Stage */
+
+.processing-detail-page .detail-stage-card.failed {
+    border-color: var(--bs-danger-border-subtle);
+}
+
+.processing-detail-page .detail-stage-card.failed .detail-stage-icon,
+.processing-detail-page .detail-stage-card.failed .stage-state {
+    background: var(--bs-danger-bg-subtle);
+    color: var(--bs-danger-text-emphasis);
+}
+
+
+/* Skipped Stage */
+
+.processing-detail-page .detail-stage-card.skipped {
+    opacity: 1;
+    border-style: dashed;
+}
+
+.processing-detail-page .detail-stage-card.skipped .detail-stage-icon {
+    background: var(--lm-soft);
+    color: var(--lm-muted);
+}
+
+
+/* Source Materials */
+
+.processing-detail-page .lm-processing-expand {
+    border: 1px solid var(--lm-border);
+    border-radius: 0.75rem;
+    background: var(--lm-bg);
+    padding: 0.9rem;
+}
+
+.processing-detail-page .lm-processing-expand summary {
+    cursor: pointer;
+    list-style: none;
+    color: var(--lm-accent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.85rem;
+}
+
+.processing-detail-page .lm-processing-expand summary::-webkit-details-marker {
+    display: none;
+}
+
+.processing-detail-page .lm-processing-expand summary::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+}
+
+.processing-detail-page .lm-processing-expand[open] summary::after {
+    transform: rotate(225deg);
+}
+
+.processing-detail-page .lm-processing-empty {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    background: var(--lm-bg);
+    border: 1px dashed var(--lm-border);
+    border-radius: 0.75rem;
+    padding: 1rem;
+    color: var(--lm-muted);
+    font-size: 0.85rem;
+}
+
+
+/* Enhanced PDF Download */
+
+.processing-detail-page .lm-processing-download {
+    background: linear-gradient(
+        120deg,
+        var(--lm-surface),
+        var(--lm-tint)
+    );
+}
+
+.processing-detail-page .lm-processing-download .btn-primary {
+    padding: 0.8rem 1.2rem;
+}
+
+
+/* Dark Mode */
+
+[data-bs-theme="dark"]
+.processing-detail-page .detail-stage-card:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+
+/* Mobile Responsive */
+
+@media (max-width: 575.98px) {
+
+    .processing-detail-page .detail-stage-card {
+        padding: 1rem;
+    }
+
+    .processing-detail-page .lm-stage-number {
+        display: none;
+    }
+
+    .processing-detail-page .lm-processing-download .btn {
+        width: 100%;
+    }
+
+    .processing-detail-page .lm-processing-progress {
+        padding: 1rem;
+    }
+
+}
+
+
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .processing-detail-page .detail-stage-card.active .stage-state::before {
+        animation: none;
+    }
+
+}
